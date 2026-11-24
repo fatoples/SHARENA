@@ -1,0 +1,27 @@
+{
+  "name": "sharena",
+  "version": "1.0.0",
+  "description": "SHARENA — Peer-to-Peer Rental Marketplace (Share More, Own Less)",
+  "scripts": {
+    "db:migrate": "cd backend && npm run db:migrate",
+    "db:seed": "cd backend && npm run db:seed",
+    "db:reset": "cd backend && npm run db:reset",
+    "server": "cd backend && node server.js",
+    "client": "cd frontend && npm run dev",
+    "build": "cd frontend && npm run build",
+    "start": "cd backend && node server.js",
+    "dev": "npm run start"
+  },
+  "keywords": [
+    "sharena",
+    "rental",
+    "marketplace",
+    "peer-to-peer",
+    "vue3",
+    "express",
+    "postgresql",
+    "sharing-economy"
+  ],
+  "author": "SHARENA Engineering Team",
+  "license": "MIT"
+}
