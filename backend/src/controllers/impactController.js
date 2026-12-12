@@ -47,7 +47,7 @@ async function getImpactStats(req, res, next) {
          u.full_name AS owner_name,
          COALESCE(
            (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-           'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800'
+           '/images/products/product-placeholder.png'
          ) AS primary_image
        FROM products p
        JOIN categories c ON p.category_id = c.id

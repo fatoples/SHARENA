@@ -1,151 +1,118 @@
 <template>
-  <div class="owner-dashboard-page container">
+  <RoleSidebarLayout
+    panelTitle="Dashboard Pemilik"
+    roleBadge="OWNER"
+    :userName="auth.user?.full_name"
+    :userEmail="auth.user?.email"
+    :items="sidebarItems"
+    :activeKey="activeTab"
+    @select="switchTab"
+    @logout="handleLogout"
+  >
     <!-- Header -->
-    <div class="dashboard-header card">
-      <div class="user-intro">
-        <img :src="auth.user?.profile_photo || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120'" class="profile-avatar" alt="Avatar" />
-        <div>
-          <div class="welcome-tag">Dashboard Pemilik Barang</div>
-          <h1 class="welcome-title">{{ auth.user?.full_name }} 🏪</h1>
-          <p class="welcome-desc">Kelola inventaris barang sewaan, proses booking masuk, dan pantau penghasilan.</p>
-        </div>
+    <header class="dashboard-header">
+      <div>
+        <span class="eyebrow">Dashboard Pemilik Barang</span>
+        <h1 class="welcome-title">{{ auth.user?.full_name }}</h1>
+        <p class="welcome-desc">Kelola produk sewaan, permintaan booking, jadwal penyewaan, pendapatan simulasi, dan ulasan penyewa.</p>
       </div>
-      <div class="header-action">
-        <router-link to="/dashboard/owner/add-product" class="btn btn-primary">
-          <span>➕ Tambah Barang Baru</span>
-        </router-link>
-      </div>
-    </div>
+      <router-link to="/dashboard/owner/add-product" class="btn btn-primary">
+        + Tambah Barang Sewaan
+      </router-link>
+    </header>
 
-    <!-- STATS CARDS -->
-    <div class="stats-grid">
-      <div class="stat-card card">
-        <div class="stat-icon-wrap icon-green">💰</div>
-        <div>
-          <div class="stat-val">Rp {{ formatRupiah(dashboardStats.total_revenue) }}</div>
-          <div class="stat-lbl">Total Pendapatan (Simulasi)</div>
-        </div>
+    <!-- OPEN STATS STRIP -->
+    <div class="stats-strip">
+      <div class="stat-cell">
+        <span class="stat-lbl">Total Pendapatan (Simulasi)</span>
+        <div class="stat-val">Rp {{ formatRupiah(dashboardStats.total_revenue) }}</div>
       </div>
-
-      <div class="stat-card card">
-        <div class="stat-icon-wrap icon-blue">📦</div>
-        <div>
-          <div class="stat-val">{{ dashboardStats.total_products }}</div>
-          <div class="stat-lbl">Barang Disewakan</div>
-        </div>
+      <div class="stat-cell">
+        <span class="stat-lbl">Barang Disewakan</span>
+        <div class="stat-val">{{ dashboardStats.total_products }}</div>
       </div>
-
-      <div class="stat-card card">
-        <div class="stat-icon-wrap icon-amber">📬</div>
-        <div>
-          <div class="stat-val">{{ dashboardStats.pending_bookings }}</div>
-          <div class="stat-lbl">Booking Masuk (Pending)</div>
-        </div>
+      <div class="stat-cell">
+        <span class="stat-lbl">Booking Masuk (Pending)</span>
+        <div class="stat-val">{{ dashboardStats.pending_bookings }}</div>
       </div>
-
-      <div class="stat-card card">
-        <div class="stat-icon-wrap icon-purple">★</div>
-        <div>
-          <div class="stat-val">{{ dashboardStats.avg_rating }} <span class="sub-stat">({{ dashboardStats.review_count }} ulasan)</span></div>
-          <div class="stat-lbl">Rating Toko Pemilik</div>
-        </div>
+      <div class="stat-cell">
+        <span class="stat-lbl">Rating Toko Pemilik</span>
+        <div class="stat-val">★ {{ dashboardStats.avg_rating }} <span class="sub-stat">({{ dashboardStats.review_count }})</span></div>
       </div>
     </div>
 
-    <!-- TABS -->
-    <div class="tabs-nav">
-      <button
-        :class="['tab-nav-btn', { active: activeTab === 'requests' }]"
-        @click="activeTab = 'requests'"
-      >
-        📬 Booking Masuk
-        <span v-if="pendingBookings.length > 0" class="badge-count">{{ pendingBookings.length }}</span>
-      </button>
+    <!-- OVERVIEW & PERMINTAAN BOOKING -->
+    <div v-if="activeTab === 'overview' || activeTab === 'requests'" class="tab-content">
+      <div class="section-top-bar">
+        <h2 class="section-heading">
+          {{ activeTab === 'overview' ? 'Permintaan & Aktivitas Booking' : 'Permintaan Booking Masuk' }}
+        </h2>
+        <div class="filter-chips" v-if="activeTab === 'overview'">
+          <button :class="['chip-btn', { active: bookingFilter === 'pending' }]" @click="bookingFilter = 'pending'">
+            Pending ({{ pendingBookings.length }})
+          </button>
+          <button :class="['chip-btn', { active: bookingFilter === 'all' }]" @click="bookingFilter = 'all'">
+            Seluruh Booking ({{ allBookings.length }})
+          </button>
+        </div>
+      </div>
 
-      <button
-        :class="['tab-nav-btn', { active: activeTab === 'products' }]"
-        @click="activeTab = 'products'"
-      >
-        📦 Manajemen Barang ({{ products.length }})
-      </button>
-
-      <button
-        :class="['tab-nav-btn', { active: activeTab === 'all-bookings' }]"
-        @click="activeTab = 'all-bookings'"
-      >
-        📋 Seluruh Booking ({{ allBookings.length }})
-      </button>
-
-      <button
-        :class="['tab-nav-btn', { active: activeTab === 'revenue' }]"
-        @click="activeTab = 'revenue'"
-      >
-        📈 Riwayat Pendapatan
-      </button>
-    </div>
-
-    <!-- TAB 1: PENDING BOOKINGS REQUESTS -->
-    <div v-if="activeTab === 'requests'" class="tab-content">
-      <div v-if="loading" class="card skeleton" style="height: 200px;"></div>
-
-      <div v-else-if="pendingBookings.length === 0" class="empty-state card">
-        <div class="empty-icon">✨</div>
-        <h3>Tidak Ada Booking Pending</h3>
-        <p>Semua permintaan booking sewa telah Anda tanggapi.</p>
+      <div v-if="loading" class="skeleton" style="height: 180px;"></div>
+      <div v-else-if="displayedRequests.length === 0" class="empty-state">
+        <h3>Tidak Ada Booking</h3>
+        <p>Semua permintaan booking sudah ditangani atau belum ada penyewaan baru.</p>
       </div>
 
       <div v-else class="requests-list">
-        <div v-for="b in pendingBookings" :key="b.id" class="request-card card">
+        <div v-for="b in displayedRequests" :key="b.id" class="request-card card">
           <img :src="b.product_image" :alt="b.product_name" class="request-img" />
-
           <div class="request-info">
             <div class="request-top">
               <span class="booking-code">#{{ b.booking_code }}</span>
-              <span class="badge badge-pending">Menunggu Persetujuan</span>
+              <span :class="['badge', `badge-${b.status.replace('_', '-')}`]">{{ formatStatus(b.status) }}</span>
             </div>
-
             <h3 class="request-product">{{ b.product_name }}</h3>
-
             <div class="renter-info-bar">
-              <img :src="b.renter_photo || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'" class="renter-avatar" alt="Renter" />
-              <span>Diajukan oleh: <strong>{{ b.renter_name }}</strong> ({{ b.renter_phone || b.renter_email }})</span>
+              Penyewa: <strong>{{ b.renter_name }}</strong> ({{ b.renter_phone || b.renter_email }})
             </div>
-
             <div class="request-meta">
-              <span>📅 {{ formatDate(b.start_date) }} - {{ formatDate(b.end_date) }} ({{ b.duration }} Hari)</span>
-              <span class="dot">•</span>
-              <span>Total Sewa: <strong>Rp {{ formatRupiah(b.rental_price) }}</strong></span>
-              <span class="dot">•</span>
-              <span>Deposit Jaminan: Rp {{ formatRupiah(b.deposit_amount) }}</span>
+              <span>{{ formatDate(b.start_date) }} – {{ formatDate(b.end_date) }} ({{ b.duration }} Hari)</span>
+              <span>·</span>
+              <span>Sewa: <strong>Rp {{ formatRupiah(b.rental_price) }}</strong></span>
+              <span>·</span>
+              <span>Deposit: Rp {{ formatRupiah(b.deposit_amount) }}</span>
             </div>
-
             <div v-if="b.notes" class="request-notes">
-              💬 Catatan penyewa: "<em>{{ b.notes }}</em>"
+              Catatan penyewa: "<em>{{ b.notes }}</em>"
             </div>
           </div>
 
           <div class="request-actions">
-            <button class="btn btn-primary btn-sm" @click="handleAction(b.id, 'approved')">
-              ✓ Setujui Booking
+            <button v-if="b.status === 'pending'" class="btn btn-primary btn-sm" @click="handleAction(b.id, 'approved')">
+              ✓ Setujui
             </button>
-            <button class="btn btn-danger btn-sm" @click="handleAction(b.id, 'rejected')">
+            <button v-if="b.status === 'pending'" class="btn btn-danger btn-sm" @click="handleAction(b.id, 'rejected')">
               ✕ Tolak
             </button>
+            <button v-if="b.status === 'paid'" class="btn btn-primary btn-sm" @click="handleAction(b.id, 'ongoing')">
+              Konfirmasi Serah Terima
+            </button>
+            <button v-if="b.status === 'return_requested'" class="btn btn-primary btn-sm" @click="handleAction(b.id, 'completed')">
+              Konfirmasi Kembali
+            </button>
             <router-link :to="`/booking/${b.id}`" class="btn btn-outline btn-sm">
-              Lihat Detail
+              Detail &rarr;
             </router-link>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- TAB 2: PRODUCTS MANAGEMENT -->
+    <!-- PRODUK SAYA -->
     <div v-if="activeTab === 'products'" class="tab-content">
-      <div class="table-actions-bar">
-        <div>Daftar {{ products.length }} barang yang Anda sewakan di SHARENA.</div>
-        <router-link to="/dashboard/owner/add-product" class="btn btn-primary btn-sm">
-          + Tambah Barang
-        </router-link>
+      <div class="section-top-bar">
+        <h2 class="section-heading">Produk Saya ({{ products.length }})</h2>
+        <router-link to="/dashboard/owner/add-product" class="btn btn-primary btn-sm">+ Tambah Barang Sewaan</router-link>
       </div>
 
       <div class="products-table-wrapper card">
@@ -157,7 +124,7 @@
               <th>Harga / Hari</th>
               <th>Deposit</th>
               <th>Status</th>
-              <th>Total Disewa</th>
+              <th>Disewa</th>
               <th>Rating</th>
               <th style="text-align: right;">Aksi</th>
             </tr>
@@ -185,15 +152,11 @@
               <td>★ {{ p.avg_rating }} ({{ p.review_count }})</td>
               <td style="text-align: right;">
                 <div class="action-btn-group">
-                  <router-link :to="`/dashboard/owner/edit-product/${p.id}`" class="action-link-btn" title="Edit Barang">
-                    ✏️
-                  </router-link>
-                  <button class="action-link-btn" @click="toggleProductStatus(p)" :title="p.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'">
-                    {{ p.status === 'active' ? '⏸️' : '▶️' }}
+                  <router-link :to="`/dashboard/owner/edit-product/${p.id}`" class="action-link-btn" title="Edit">Edit</router-link>
+                  <button class="action-link-btn" @click="toggleProductStatus(p)">
+                    {{ p.status === 'active' ? 'Nonaktifkan' : 'Aktifkan' }}
                   </button>
-                  <button class="action-link-btn text-danger" @click="deleteProduct(p)" title="Hapus Barang">
-                    🗑️
-                  </button>
+                  <button class="action-link-btn text-danger" @click="deleteProduct(p)">Hapus</button>
                 </div>
               </td>
             </tr>
@@ -202,76 +165,61 @@
       </div>
     </div>
 
-    <!-- TAB 3: ALL BOOKINGS -->
-    <div v-if="activeTab === 'all-bookings'" class="tab-content">
-      <div v-if="allBookings.length === 0" class="empty-state card">
-        <p>Belum ada transaksi sewa.</p>
+    <!-- KALENDER PENYEWAAN -->
+    <div v-if="activeTab === 'calendar'" class="tab-content">
+      <div class="section-top-bar">
+        <h2 class="section-heading">Kalender & Jadwal Penyewaan</h2>
+        <span class="muted-text">Daftar rentang tanggal booking terkonfirmasi & aktif untuk barang Anda</span>
       </div>
 
-      <div v-else class="requests-list">
-        <div v-for="b in allBookings" :key="b.id" class="request-card card">
-          <img :src="b.product_image" :alt="b.product_name" class="request-img" />
-
-          <div class="request-info">
-            <div class="request-top">
-              <span class="booking-code">#{{ b.booking_code }}</span>
-              <span :class="['badge', `badge-${b.status.replace('_', '-')}`]">
-                {{ formatStatus(b.status) }}
-              </span>
-            </div>
-
-            <h3 class="request-product">{{ b.product_name }}</h3>
-
-            <div class="request-meta">
-              <span>Penyewa: <strong>{{ b.renter_name }}</strong></span>
-              <span class="dot">•</span>
-              <span>📅 {{ formatDate(b.start_date) }} - {{ formatDate(b.end_date) }}</span>
-              <span class="dot">•</span>
-              <span>Total: <strong>Rp {{ formatRupiah(b.total_amount) }}</strong></span>
-            </div>
-          </div>
-
-          <div class="request-actions">
-            <!-- Conditional Actions for Owner -->
-            <button
-              v-if="b.status === 'paid'"
-              class="btn btn-primary btn-sm"
-              @click="handleAction(b.id, 'ongoing')"
-              title="Serahkan barang ke penyewa dan mulai masa sewa"
-            >
-              🤝 Konfirmasi Serah Terima
-            </button>
-
-            <button
-              v-if="b.status === 'return_requested'"
-              class="btn btn-primary btn-sm"
-              @click="handleAction(b.id, 'completed')"
-              title="Konfirmasi barang kembali baik dan selesaikan sewa"
-            >
-              ✅ Konfirmasi Barang Kembali
-            </button>
-
-            <router-link :to="`/booking/${b.id}`" class="btn btn-outline btn-sm">
-              Buka Detail
-            </router-link>
-          </div>
-        </div>
+      <div v-if="scheduledBookings.length === 0" class="empty-state">
+        <h3>Belum Ada Jadwal Terpesan</h3>
+        <p>Jadwal penyewaan aktif atau terkonfirmasi akan tampil berurutan di sini untuk mencegah benturan.</p>
+      </div>
+      <div v-else class="card products-table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tanggal Mulai</th>
+              <th>Tanggal Selesai</th>
+              <th>Durasi</th>
+              <th>Barang</th>
+              <th>Penyewa</th>
+              <th>Status</th>
+              <th style="text-align: right;">Detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="b in scheduledBookings" :key="b.id">
+              <td><strong>{{ formatDate(b.start_date) }}</strong></td>
+              <td><strong>{{ formatDate(b.end_date) }}</strong></td>
+              <td>{{ b.duration }} Hari</td>
+              <td>{{ b.product_name }}</td>
+              <td>{{ b.renter_name }}</td>
+              <td>
+                <span :class="['badge', `badge-${b.status.replace('_', '-')}`]">{{ formatStatus(b.status) }}</span>
+              </td>
+              <td style="text-align: right;">
+                <router-link :to="`/booking/${b.id}`" class="btn btn-outline btn-sm">Buka</router-link>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
-    <!-- TAB 4: REVENUE -->
+    <!-- PENDAPATAN -->
     <div v-if="activeTab === 'revenue'" class="tab-content">
+      <h2 class="section-heading mb-4">Ringkasan & Riwayat Pendapatan (Simulasi)</h2>
       <div class="revenue-summary-row">
         <div class="rev-card card">
           <div class="rev-val">Rp {{ formatRupiah(revenueData.summary?.total_revenue) }}</div>
           <div class="rev-lbl">Total Nilai Sewa Masuk (Simulasi)</div>
         </div>
-
         <div class="rev-card card">
           <div class="rev-val">{{ revenueData.summary?.total_paid_transactions || 0 }}</div>
           <div class="rev-lbl">Transaksi Berhasil</div>
         </div>
-
         <div class="rev-card card">
           <div class="rev-val">Rp {{ formatRupiah(revenueData.summary?.total_deposit_handled) }}</div>
           <div class="rev-lbl">Deposit Jaminan Dikelola (Simulasi)</div>
@@ -279,7 +227,6 @@
       </div>
 
       <div class="card revenue-table-wrapper">
-        <h3 class="section-title-sm">Riwayat Transaksi Masuk</h3>
         <table class="data-table">
           <thead>
             <tr>
@@ -297,32 +244,107 @@
               <td><strong>#{{ t.booking_code }}</strong></td>
               <td>{{ t.product_name }}</td>
               <td>{{ t.renter_name }}</td>
-              <td>{{ formatDate(t.start_date) }} - {{ formatDate(t.end_date) }}</td>
+              <td>{{ formatDate(t.start_date) }} – {{ formatDate(t.end_date) }}</td>
               <td>{{ t.payment_method || 'Simulasi Bank' }}</td>
-              <td><strong class="text-primary">Rp {{ formatRupiah(t.rental_price) }}</strong></td>
-              <td>
-                <span :class="['badge', `badge-${t.status.replace('_', '-')}`]">
-                  {{ formatStatus(t.status) }}
-                </span>
-              </td>
+              <td><strong>Rp {{ formatRupiah(t.rental_price) }}</strong></td>
+              <td><span :class="['badge', `badge-${t.status.replace('_', '-')}`]">{{ formatStatus(t.status) }}</span></td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
-  </div>
+
+    <!-- ULASAN DITERIMA -->
+    <div v-if="activeTab === 'reviews'" class="tab-content">
+      <h2 class="section-heading mb-4">Ulasan dari Penyewa ({{ ownerReviews.length }})</h2>
+      <div v-if="ownerReviews.length === 0" class="empty-state">
+        <h3>Belum Ada Ulasan</h3>
+        <p>Ulasan bintang dan komentar dari penyewa setelah rental selesai akan muncul di sini.</p>
+      </div>
+      <div v-else class="reviews-grid">
+        <div v-for="rev in ownerReviews" :key="rev.id" class="card review-item-card">
+          <div class="rev-head">
+            <div>
+              <strong>{{ rev.reviewer_name }}</strong>
+              <div class="rev-sub">{{ rev.product_name }} · #{{ rev.booking_code }}</div>
+            </div>
+            <span class="rev-stars">{{ '★'.repeat(rev.rating) }}{{ '☆'.repeat(5 - rev.rating) }}</span>
+          </div>
+          <p class="rev-body">"{{ rev.comment }}"</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENGATURAN AKUN -->
+    <div v-if="activeTab === 'settings'" class="tab-content">
+      <h2 class="section-heading mb-4">Pengaturan Akun & Profil Pemilik</h2>
+      <div class="settings-grid">
+        <form @submit.prevent="saveProfile" class="card form-panel">
+          <h3 class="panel-subtitle">Profil Toko / Pemilik</h3>
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap / Nama Toko</label>
+            <input v-model="profileForm.full_name" type="text" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor HP / WhatsApp</label>
+            <input v-model="profileForm.phone" type="tel" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bio Pemilik</label>
+            <textarea v-model="profileForm.bio" rows="3" class="form-textarea"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" :disabled="savingProfile">
+            {{ savingProfile ? 'Menyimpan...' : 'Simpan Profil' }}
+          </button>
+        </form>
+
+        <form @submit.prevent="savePassword" class="card form-panel">
+          <h3 class="panel-subtitle">Keamanan Password</h3>
+          <div class="form-group">
+            <label class="form-label">Password Saat Ini</label>
+            <input v-model="passwordForm.current_password" type="password" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password Baru (Min. 8 Karakter)</label>
+            <input v-model="passwordForm.new_password" type="password" minlength="8" class="form-input" required />
+          </div>
+          <button type="submit" class="btn btn-outline btn-sm" :disabled="savingPassword">
+            {{ savingPassword ? 'Memperbarui...' : 'Perbarui Password' }}
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <ConfirmModal
+      :show="deleteModal.show"
+      title="Hapus Barang Sewaan?"
+      :message="`Apakah Anda yakin ingin menghapus '${deleteModal.product?.name}'? Barang dengan riwayat sewa aktif akan dinonaktifkan.`"
+      confirmText="Ya, Hapus"
+      :danger="true"
+      :loading="deleteModal.loading"
+      @confirm="confirmDeleteProduct"
+      @cancel="deleteModal.show = false"
+    />
+  </RoleSidebarLayout>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, reactive, computed, watch, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import { useToastStore } from '../stores/toast';
 import { api } from '../services/api';
+import RoleSidebarLayout from '../components/RoleSidebarLayout.vue';
+import ConfirmModal from '../components/ConfirmModal.vue';
 
+const route = useRoute();
+const router = useRouter();
 const auth = useAuthStore();
 const toast = useToastStore();
 
-const activeTab = ref('requests');
+const validTabs = ['overview', 'products', 'requests', 'calendar', 'revenue', 'reviews', 'settings'];
+const activeTab = ref(validTabs.includes(route.query.tab) ? route.query.tab : 'overview');
+const bookingFilter = ref('pending');
 const loading = ref(true);
 
 const dashboardStats = ref({
@@ -339,10 +361,63 @@ const dashboardStats = ref({
 const products = ref([]);
 const allBookings = ref([]);
 const revenueData = ref({ summary: {}, transactions: [] });
+const ownerReviews = ref([]);
+const savingProfile = ref(false);
+const savingPassword = ref(false);
 
-const pendingBookings = computed(() => {
-  return allBookings.value.filter(b => b.status === 'pending');
+const profileForm = reactive({
+  full_name: auth.user?.full_name || '',
+  phone: auth.user?.phone || '',
+  bio: auth.user?.bio || ''
 });
+
+const passwordForm = reactive({
+  current_password: '',
+  new_password: ''
+});
+
+const deleteModal = reactive({
+  show: false,
+  product: null,
+  loading: false
+});
+
+const pendingBookings = computed(() => allBookings.value.filter(b => b.status === 'pending'));
+
+const displayedRequests = computed(() => {
+  if (activeTab.value === 'requests') return pendingBookings.value;
+  return bookingFilter.value === 'pending' ? pendingBookings.value : allBookings.value;
+});
+
+const scheduledBookings = computed(() =>
+  allBookings.value
+    .filter(b => ['approved', 'awaiting_payment', 'paid', 'ongoing', 'return_requested'].includes(b.status))
+    .slice()
+    .sort((a, b) => new Date(a.start_date) - new Date(b.start_date))
+);
+
+const sidebarItems = computed(() => [
+  { key: 'overview', label: 'Dashboard Pemilik' },
+  { key: 'products', label: 'Produk Saya', count: products.value.length },
+  { to: '/dashboard/owner/add-product', label: 'Tambah Barang Sewaan' },
+  { key: 'requests', label: 'Permintaan Booking', count: pendingBookings.value.length },
+  { key: 'calendar', label: 'Kalender Penyewaan', count: scheduledBookings.value.length },
+  { key: 'revenue', label: 'Pendapatan' },
+  { key: 'reviews', label: 'Ulasan', count: ownerReviews.value.length },
+  { to: `/owner/${auth.user?.id}`, label: 'Profil Publik Saya' },
+  { to: '/notifications', label: 'Notifikasi' },
+  { key: 'settings', label: 'Pengaturan Akun' }
+]);
+
+watch(() => route.query.tab, (tab) => {
+  if (tab && validTabs.includes(tab)) activeTab.value = tab;
+  else if (!tab) activeTab.value = 'overview';
+});
+
+function switchTab(key) {
+  activeTab.value = key;
+  router.replace({ path: '/dashboard/owner', query: key === 'overview' ? {} : { tab: key } });
+}
 
 function formatRupiah(val) {
   return Number(val || 0).toLocaleString('id-ID');
@@ -350,10 +425,7 @@ function formatRupiah(val) {
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
-  return new Date(dateStr).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short'
-  });
+  return new Date(dateStr).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function formatStatus(st) {
@@ -375,17 +447,18 @@ function formatStatus(st) {
 async function loadOwnerData() {
   loading.value = true;
   try {
-    const dashRes = await api.owner.getDashboard();
+    const [dashRes, prodRes, bookRes, revRes, reviewsRes] = await Promise.all([
+      api.owner.getDashboard(),
+      api.owner.getProducts(),
+      api.owner.getBookings(),
+      api.owner.getRevenue(),
+      api.owner.getReviews()
+    ]);
     dashboardStats.value = dashRes.stats || dashboardStats.value;
-
-    const prodRes = await api.owner.getProducts();
     products.value = prodRes.products || [];
-
-    const bookRes = await api.owner.getBookings();
     allBookings.value = bookRes.bookings || [];
-
-    const revRes = await api.owner.getRevenue();
     revenueData.value = revRes;
+    ownerReviews.value = reviewsRes.reviews || [];
   } catch (e) {
     console.error('Failed to load owner data', e);
   } finally {
@@ -414,16 +487,59 @@ async function toggleProductStatus(prod) {
   }
 }
 
-async function deleteProduct(prod) {
-  if (!confirm(`Apakah Anda yakin ingin menghapus '${prod.name}'?`)) return;
+function deleteProduct(prod) {
+  deleteModal.product = prod;
+  deleteModal.show = true;
+}
+
+async function confirmDeleteProduct() {
+  const prod = deleteModal.product;
+  if (!prod) return;
+  deleteModal.loading = true;
   try {
-    await api.products.delete(prod.id);
-    toast.success('Barang berhasil dihapus.');
-    products.value = products.value.filter(p => p.id !== prod.id);
-    dashboardStats.value.total_products--;
+    const res = await api.products.delete(prod.id);
+    toast.success(res.message || 'Barang berhasil dihapus.');
+    deleteModal.show = false;
+    await loadOwnerData();
   } catch (e) {
     toast.error(e.message || 'Gagal menghapus barang.');
+  } finally {
+    deleteModal.loading = false;
   }
+}
+
+async function saveProfile() {
+  savingProfile.value = true;
+  try {
+    const res = await api.users.updateProfile(profileForm);
+    auth.user = res.user;
+    localStorage.setItem('sharena_user', JSON.stringify(res.user));
+    toast.success('Profil pemilik berhasil diperbarui.');
+  } catch (e) {
+    toast.error(e.message || 'Gagal memperbarui profil.');
+  } finally {
+    savingProfile.value = false;
+  }
+}
+
+async function savePassword() {
+  savingPassword.value = true;
+  try {
+    await api.users.changePassword(passwordForm);
+    passwordForm.current_password = '';
+    passwordForm.new_password = '';
+    toast.success('Password berhasil diperbarui.');
+  } catch (e) {
+    toast.error(e.message || 'Gagal memperbarui password.');
+  } finally {
+    savingPassword.value = false;
+  }
+}
+
+async function handleLogout() {
+  await auth.logout();
+  toast.info('Anda telah keluar dari akun.');
+  router.push('/');
 }
 
 onMounted(() => {
@@ -432,358 +548,127 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.owner-dashboard-page {
-  padding-top: 30px;
-  padding-bottom: 70px;
-}
-
 .dashboard-header {
-  padding: 30px;
-  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   flex-wrap: wrap;
-  gap: 20px;
-}
-
-.user-intro {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.profile-avatar {
-  width: 74px;
-  height: 74px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid var(--accent);
-}
-
-.welcome-tag {
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--primary);
-  letter-spacing: 0.5px;
-}
-
-.welcome-title {
-  font-size: 1.8rem;
-  font-weight: 800;
-  margin: 4px 0;
-}
-
-.welcome-desc {
-  font-size: 0.92rem;
-  color: var(--text-muted);
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 18px;
-  margin-bottom: 32px;
-}
-
-.stat-card {
-  padding: 20px;
-  display: flex;
-  align-items: center;
   gap: 16px;
 }
 
-.stat-icon-wrap {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
+.welcome-title { font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 800; margin: 6px 0 4px; }
+.welcome-desc { font-size: 0.9rem; color: var(--muted); }
+
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 32px;
 }
 
-.icon-green { background: #ECFDF5; }
-.icon-blue { background: #EFF6FF; }
-.icon-amber { background: #FFFBEB; }
-.icon-purple { background: #F3E8FF; }
+.stat-cell { padding: 22px 16px; border-right: 1px solid var(--line); }
+.stat-cell:first-child { padding-left: 0; }
+.stat-cell:last-child { border-right: none; }
 
-.stat-val {
-  font-size: 1.45rem;
-  font-weight: 800;
-  font-family: var(--font-heading);
-}
+.stat-lbl { font-size: 0.7rem; color: var(--muted); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.stat-val { font-size: 1.55rem; font-weight: 800; font-family: var(--font-heading); margin-top: 4px; }
+.sub-stat { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
 
-.sub-stat {
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: var(--text-muted);
-}
-
-.stat-lbl {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-/* TABS */
-.tabs-nav {
-  display: flex;
-  gap: 12px;
-  border-bottom: 2px solid var(--border);
-  margin-bottom: 24px;
-  overflow-x: auto;
-}
-
-.tab-nav-btn {
-  padding: 12px 20px;
-  background: none;
-  border: none;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  cursor: pointer;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.tab-nav-btn:hover {
-  color: var(--text-main);
-}
-
-.tab-nav-btn.active {
-  color: var(--primary);
-  border-bottom-color: var(--primary);
-}
-
-.badge-count {
-  background: var(--danger);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 9999px;
-}
-
-/* REQUESTS LIST */
-.requests-list {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.request-card {
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.request-img {
-  width: 90px;
-  height: 90px;
-  border-radius: 10px;
-  object-fit: cover;
-}
-
-.request-info {
-  flex: 1;
-}
-
-.request-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
-}
-
-.booking-code {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.request-product {
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-
-.renter-info-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  color: var(--text-main);
-  margin-bottom: 6px;
-}
-
-.renter-avatar {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.request-meta {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.request-notes {
-  background: #f8faf9;
-  border-left: 3px solid var(--primary);
-  padding: 6px 10px;
-  border-radius: 4px;
-  font-size: 0.82rem;
-  color: #475569;
-  margin-top: 8px;
-}
-
-.request-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 170px;
-}
-
-/* PRODUCTS TABLE */
-.table-actions-bar {
+.section-top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-
-.products-table-wrapper {
-  overflow-x: auto;
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.88rem;
-}
-
-.data-table th, .data-table td {
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-}
-
-.data-table th {
-  background: #f8faf9;
-  font-weight: 700;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-}
-
-.table-prod-cell {
-  display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
+  margin-bottom: 18px;
 }
 
-.table-prod-img {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  object-fit: cover;
+.section-heading { font-size: 1.25rem; font-weight: 800; }
+.mb-4 { margin-bottom: 18px; }
+.muted-text { font-size: 0.84rem; color: var(--muted); }
+
+.filter-chips { display: flex; gap: 8px; }
+
+.chip-btn {
+  padding: 6px 14px;
+  border-radius: 2px;
+  background: var(--alabaster);
+  border: 1px solid var(--line);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.table-prod-name {
+.chip-btn.active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+
+.requests-list { display: flex; flex-direction: column; gap: 16px; }
+.request-card { padding: 20px; display: flex; align-items: center; gap: 18px; }
+.request-img { width: 84px; height: 84px; border-radius: var(--radius-sm); object-fit: cover; }
+.request-info { flex: 1; min-width: 0; }
+.request-top { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.booking-code { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+.request-product { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+.renter-info-bar { font-size: 0.84rem; margin-bottom: 4px; }
+.request-meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+.request-notes { background: var(--alabaster); border-left: 2px solid var(--ink); padding: 6px 10px; font-size: 0.8rem; margin-top: 8px; }
+.request-actions { display: flex; flex-direction: column; gap: 8px; min-width: 160px; }
+
+.products-table-wrapper { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.data-table th, .data-table td { padding: 14px; border-bottom: 1px solid var(--line); text-align: left; }
+.data-table th { background: var(--alabaster); font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+.table-prod-cell { display: flex; align-items: center; gap: 12px; }
+.table-prod-img { width: 42px; height: 42px; border-radius: 4px; object-fit: cover; }
+.table-prod-name { font-weight: 600; }
+.table-social-tag { font-size: 0.66rem; background: var(--ink); color: var(--white); padding: 1px 6px; border-radius: 2px; font-weight: 700; }
+
+.action-btn-group { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+.action-link-btn {
+  background: var(--alabaster);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 0.78rem;
   font-weight: 600;
 }
+.text-danger { color: var(--danger); }
 
-.table-social-tag {
-  font-size: 0.68rem;
-  background: #fef3c7;
-  color: #92400e;
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-weight: 700;
-}
-
-.action-btn-group {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.action-link-btn {
-  background: #f1f5f3;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 6px 10px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.2s;
-}
-
-.action-link-btn:hover {
-  background: #e2e8e5;
-}
-
-/* REVENUE SUMMARY */
 .revenue-summary-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
 }
+.rev-card { padding: 20px; }
+.rev-val { font-size: 1.55rem; font-weight: 800; font-family: var(--font-heading); margin-bottom: 4px; }
+.rev-lbl { font-size: 0.82rem; color: var(--muted); }
+.revenue-table-wrapper { overflow-x: auto; }
 
-.rev-card {
-  padding: 24px;
-}
+.reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.review-item-card { padding: 20px; }
+.rev-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.rev-sub { font-size: 0.76rem; color: var(--muted); }
+.rev-stars { font-size: 0.9rem; white-space: nowrap; }
+.rev-body { font-size: 0.88rem; color: var(--charcoal); line-height: 1.55; }
 
-.rev-val {
-  font-size: 1.8rem;
-  font-weight: 800;
-  font-family: var(--font-heading);
-  color: var(--primary);
-  margin-bottom: 4px;
-}
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.form-panel { padding: 24px; }
+.panel-subtitle { font-size: 1rem; margin-bottom: 16px; }
 
-.rev-lbl {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
+.empty-state { padding: 48px 20px; text-align: center; border-bottom: 1px solid var(--line); }
+.empty-state p { color: var(--muted); margin-top: 8px; }
 
-.revenue-table-wrapper {
-  padding: 24px;
-}
-
-.section-title-sm {
-  font-size: 1.15rem;
-  font-weight: 700;
-  margin-bottom: 16px;
-}
-
-.text-primary {
-  color: var(--primary);
+@media (max-width: 900px) {
+  .stats-strip { grid-template-columns: repeat(2, 1fr); }
+  .stat-cell:nth-child(2) { border-right: none; }
+  .stat-cell { border-bottom: 1px solid var(--line); padding: 16px 12px; }
 }
 
 @media (max-width: 768px) {
-  .request-card {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .request-actions {
-    width: 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
+  .request-card { flex-direction: column; align-items: flex-start; }
+  .request-actions { width: 100%; flex-direction: row; flex-wrap: wrap; }
 }
 </style>

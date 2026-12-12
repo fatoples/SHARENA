@@ -1,26 +1,27 @@
 <template>
   <div class="landing-page">
-    <!-- HERO SECTION -->
+    <!-- EDITORIAL HERO SECTION -->
     <section class="hero-section">
-      <div class="container hero-container">
-        <div class="hero-content">
-          <div class="hero-pill">
-            <span class="pill-badge">Ekonomi Berbagi</span>
-            <span class="pill-text">"Share More, Own Less."</span>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-eyebrow-row">
+            <span class="eyebrow">Ekonomi Berbagi — Indonesia</span>
+            <span class="hero-dot">·</span>
+            <span class="hero-tagline">"Share More, Own Less."</span>
           </div>
 
           <h1 class="hero-title">
-            Barang yang Kamu Butuhkan, <span class="text-highlight">Tanpa Harus Membeli.</span>
+            Barang yang Kamu Butuhkan, <span class="title-italic">Tanpa Harus Membeli.</span>
           </h1>
 
           <p class="hero-subtitle">
-            Temukan dan sewa berbagai barang dari orang-orang di sekitarmu. Hemat pengeluaran hingga 90%, dapatkan penghasilan tambahan dari aset menganggur, dan ciptakan gaya hidup berkelanjutan bersama SHARENA.
+            Temukan dan sewa berbagai peralatan berkualitas dari orang-orang di sekitarmu. Hemat pengeluaran, dapatkan penghasilan tambahan dari barang menganggur, dan mulai berbagi bersama SHARENA.
           </p>
 
-          <!-- SEARCH BAR -->
-          <div class="search-box card">
-            <div class="search-field">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <!-- Minimal Architectural Search Bar (No chunky card) -->
+          <div class="hero-search">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" class="search-icon">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
@@ -28,147 +29,154 @@
                 v-model="searchQuery"
                 type="text"
                 placeholder="Cari kamera Sony, tenda camping, proyektor..."
-                class="search-input"
+                class="hero-search-input"
                 @keyup.enter="handleSearch"
               />
             </div>
 
-            <div class="search-divider"></div>
+            <select v-model="selectedCategory" class="hero-cat-select" aria-label="Pilih Kategori">
+              <option value="">Semua Kategori</option>
+              <option v-for="cat in categories" :key="cat.id" :value="cat.slug">
+                {{ cat.name }}
+              </option>
+            </select>
 
-            <div class="search-category">
-              <select v-model="selectedCategory" class="category-select">
-                <option value="">Semua Kategori</option>
-                <option v-for="cat in categories" :key="cat.id" :value="cat.slug">
-                  {{ cat.name }}
-                </option>
-              </select>
-            </div>
-
-            <button class="btn btn-primary btn-search" @click="handleSearch">
-              <span>Cari Barang</span>
+            <button class="btn btn-primary hero-search-btn" type="button" @click="handleSearch">
+              Jelajahi Sekarang
             </button>
           </div>
 
-          <!-- Quick Stats Highlights -->
-          <div class="hero-stats">
-            <div class="stat-item">
-              <div class="stat-number">{{ impactStats?.total_products || '20+' }}</div>
-              <div class="stat-label">Barang Aktif</div>
+          <!-- Inline Editorial Metrics (No Stat Cards) -->
+          <div class="hero-metrics">
+            <div class="metric-unit">
+              <span class="metric-val">{{ impactStats?.total_products || '20+' }}</span>
+              <span class="metric-lbl">Barang Aktif</span>
             </div>
-            <div class="stat-sep">•</div>
-            <div class="stat-item">
-              <div class="stat-number">Rp {{ formatMillions(impactStats?.estimated_renter_savings || 44000000) }}jt</div>
-              <div class="stat-label">Est. Penghematan</div>
+            <div class="metric-sep"></div>
+            <div class="metric-unit">
+              <span class="metric-val">Rp {{ formatMillions(impactStats?.estimated_renter_savings || 44000000) }} jt</span>
+              <span class="metric-lbl">Est. Penghematan Penyewa</span>
             </div>
-            <div class="stat-sep">•</div>
-            <div class="stat-item">
-              <div class="stat-number">100%</div>
-              <div class="stat-label">Terverifikasi & Aman</div>
+            <div class="metric-sep"></div>
+            <div class="metric-unit">
+              <span class="metric-val">{{ impactStats?.social_price_products || '5' }}+</span>
+              <span class="metric-lbl">Koleksi Tarif Sosial</span>
             </div>
           </div>
         </div>
 
-        <!-- HERO VISUAL -->
-        <div class="hero-visual hide-mobile">
-          <div class="visual-stack">
-            <div class="floating-card card card-1">
-              <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400" alt="Sony Alpha" class="float-img" />
-              <div class="float-info">
-                <span class="float-title">Sony Alpha A7 III</span>
-                <span class="float-price">Rp 220.000 / hari</span>
+        <!-- 3D LAYERED STUDIO PRODUCT SHOWCASE -->
+        <div
+          ref="heroStageRef"
+          class="hero-visual"
+          @mousemove="onHeroMove"
+          @mouseleave="onHeroLeave"
+        >
+          <div class="stage-composition" :style="heroStageStyle">
+            <!-- Primary Product Plane -->
+            <router-link to="/explore?category=kamera" class="stage-primary">
+              <img
+                src="/images/banners/hero-primary.jpg"
+                alt="Kamera Mirrorless SHARENA"
+                class="stage-img"
+              />
+              <div class="stage-caption">
+                <span class="cap-cat">Kamera & Fotografi</span>
+                <span class="cap-name">Sony Alpha A7 III · Rp 220.000/hari</span>
               </div>
-              <span class="float-badge">⭐ 5.0</span>
-            </div>
+            </router-link>
 
-            <div class="floating-card card card-2">
-              <img src="https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=400" alt="Tenda Camping" class="float-img" />
-              <div class="float-info">
-                <span class="float-title">Tenda Eiger 4P</span>
-                <span class="float-price">Rp 60.000 / hari</span>
+            <!-- Secondary Floating Plane -->
+            <router-link to="/explore?category=outdoor-camping" class="stage-secondary">
+              <img
+                src="/images/banners/hero-secondary.jpg"
+                alt="Peralatan Outdoor SHARENA"
+                class="stage-img"
+              />
+              <div class="stage-mini-meta">
+                <span>Outdoor & Camping</span>
+                <strong>Rp 60.000/hari</strong>
               </div>
-              <span class="float-badge">Outdoor</span>
-            </div>
+            </router-link>
 
-            <div class="floating-card card card-3">
-              <div class="impact-badge-content">
-                <span class="impact-icon">🌱</span>
-                <div>
-                  <div class="impact-title">Tarif Sosial</div>
-                  <div class="impact-sub">Mulai Rp 30.000 / hari</div>
-                </div>
-              </div>
-            </div>
+            <!-- Minimal Floating Spec Tag -->
+            <router-link to="/explore?social_price=true" class="stage-spec-tag">
+              <span class="spec-eyebrow">Akses Berkelanjutan</span>
+              <span class="spec-value">Tarif Sosial Mahasiswa</span>
+            </router-link>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CATEGORIES SECTION -->
-    <section class="section categories-section">
+    <!-- EDITORIAL CATEGORY INDEX (No Boxed Cards) -->
+    <section id="categories" class="categories-section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-head">
           <div>
-            <span class="section-tag">Katalog Barang</span>
-            <h2 class="section-title">Kategori Kebutuhan Anda</h2>
+            <span class="eyebrow">01 / Katalog Terkurasi</span>
+            <h2 class="section-title">Kategori Kebutuhan</h2>
           </div>
-          <router-link to="/explore" class="view-all-link">
+          <router-link to="/explore" class="editorial-link">
             Lihat Semua ({{ categories.length }}) &rarr;
           </router-link>
         </div>
 
-        <div class="categories-grid">
+        <div class="category-strip">
           <router-link
-            v-for="cat in categories"
+            v-for="(cat, idx) in categories"
             :key="cat.id"
             :to="`/explore?category=${cat.slug}`"
-            class="category-card card"
+            class="category-row-item"
           >
-            <div class="cat-icon-box">
-              <span v-if="cat.slug === 'kamera'">📷</span>
-              <span v-else-if="cat.slug === 'outdoor-camping'">🏕️</span>
-              <span v-else-if="cat.slug === 'elektronik'">💻</span>
-              <span v-else-if="cat.slug === 'olahraga'">🚴</span>
-              <span v-else-if="cat.slug === 'rumah-tangga'">🧹</span>
-              <span v-else-if="cat.slug === 'event-party'">🎉</span>
-              <span v-else>💼</span>
+            <div class="cat-index">0{{ idx + 1 }}</div>
+            <div class="cat-main">
+              <h3 class="cat-name">{{ cat.name }}</h3>
+              <p class="cat-desc">{{ cat.description }}</p>
             </div>
-            <h3 class="cat-name">{{ cat.name }}</h3>
-            <p class="cat-desc">{{ cat.description }}</p>
-            <span class="cat-count">{{ cat.product_count || 0 }} barang tersedia</span>
+            <div class="cat-meta">
+              <span class="cat-count">{{ cat.product_count || 0 }} unit</span>
+              <span class="cat-arrow">&rarr;</span>
+            </div>
           </router-link>
         </div>
       </div>
     </section>
 
-    <!-- FEATURED PRODUCTS SECTION -->
-    <section class="section featured-section">
+    <!-- FEATURED PRODUCTS GALLERY -->
+    <section class="featured-section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-head">
           <div>
-            <span class="section-tag">Pilihan Terbaik</span>
-            <h2 class="section-title">Barang Populer Siap Disewa</h2>
+            <span class="eyebrow">02 / Barang Pilihan</span>
+            <h2 class="section-title">Koleksi Siap Disewa</h2>
           </div>
-          <div class="filter-tabs">
+
+          <div class="filter-tabs" role="tablist">
             <button
-              :class="['tab-btn', { active: activeTab === 'all' }]"
+              type="button"
+              :class="['tab-link', { active: activeTab === 'all' }]"
               @click="filterTab('all')"
             >
               Semua
             </button>
             <button
-              :class="['tab-btn', { active: activeTab === 'social' }]"
+              type="button"
+              :class="['tab-link', { active: activeTab === 'social' }]"
               @click="filterTab('social')"
             >
-              🌱 Tarif Sosial
+              Tarif Sosial
             </button>
             <button
-              :class="['tab-btn', { active: activeTab === 'kamera' }]"
+              type="button"
+              :class="['tab-link', { active: activeTab === 'kamera' }]"
               @click="filterTab('kamera')"
             >
               Kamera
             </button>
             <button
-              :class="['tab-btn', { active: activeTab === 'outdoor-camping' }]"
+              type="button"
+              :class="['tab-link', { active: activeTab === 'outdoor-camping' }]"
               @click="filterTab('outdoor-camping')"
             >
               Outdoor
@@ -176,13 +184,12 @@
           </div>
         </div>
 
-        <!-- Product Cards Grid -->
         <div v-if="loadingProducts" class="products-grid">
-          <div v-for="i in 4" :key="i" class="card skeleton" style="height: 380px;"></div>
+          <div v-for="i in 4" :key="i" class="skeleton" style="height: 390px;"></div>
         </div>
 
-        <div v-else-if="featuredProducts.length === 0" class="empty-state card">
-          <p>Belum ada barang untuk kategori ini.</p>
+        <div v-else-if="featuredProducts.length === 0" class="empty-editorial">
+          <p>Belum ada barang tersedia pada kategori ini.</p>
         </div>
 
         <div v-else class="products-grid">
@@ -193,7 +200,7 @@
           />
         </div>
 
-        <div class="center-cta">
+        <div class="section-footer-cta">
           <router-link to="/explore" class="btn btn-outline btn-lg">
             Jelajahi Seluruh {{ totalProductsCount }} Barang &rarr;
           </router-link>
@@ -201,118 +208,84 @@
       </div>
     </section>
 
-    <!-- HOW IT WORKS SECTION -->
-    <section class="section how-it-works-section" id="how-it-works">
+    <!-- HOW IT WORKS — OPEN ARCHITECTURAL STEPS (No Boxes) -->
+    <section class="how-section" id="how-it-works">
       <div class="container">
-        <div class="section-header-center">
-          <span class="section-tag">Sederhana & Transparan</span>
-          <h2 class="section-title">Cara Kerja SHARENA</h2>
-          <p class="section-desc">Mulai menyewa atau menyewakan dalam 6 langkah mudah dengan perlindungan deposit dan perjanjian digital.</p>
-        </div>
-
-        <div class="steps-grid">
-          <div class="step-card card">
-            <div class="step-num">01</div>
-            <div class="step-icon">🔍</div>
-            <h3 class="step-title">Cari Barang</h3>
-            <p class="step-desc">Temukan barang yang kamu perlukan di sekitarmu dengan filter kategori, harga, dan tarif sosial mahasiswa.</p>
-          </div>
-
-          <div class="step-card card">
-            <div class="step-num">02</div>
-            <div class="step-icon">📅</div>
-            <h3 class="step-title">Pilih Tanggal</h3>
-            <p class="step-desc">Tentukan durasi sewa. Sistem otomatis mencegah jadwal tabrakan dan menghitung biaya serta deposit jaminan.</p>
-          </div>
-
-          <div class="step-card card">
-            <div class="step-num">03</div>
-            <div class="step-icon">📝</div>
-            <h3 class="step-title">Ajukan Booking</h3>
-            <p class="step-desc">Kirim permintaan sewa beserta catatan dan setujui perjanjian sewa digital SHARENA.</p>
-          </div>
-
-          <div class="step-card card">
-            <div class="step-num">04</div>
-            <div class="step-icon">🤝</div>
-            <h3 class="step-title">Persetujuan Pemilik</h3>
-            <p class="step-desc">Pemilik memeriksa permintaan dan menyetujuinya. Kamu dapat melanjutkan ke pembayaran simulasi.</p>
-          </div>
-
-          <div class="step-card card">
-            <div class="step-num">05</div>
-            <div class="step-icon">✨</div>
-            <h3 class="step-title">Gunakan Barang</h3>
-            <p class="step-desc">Serah terima dilakukan dengan foto kondisi barang sebelum dipakai untuk menjaga transparansi kedua pihak.</p>
-          </div>
-
-          <div class="step-card card">
-            <div class="step-num">06</div>
-            <div class="step-icon">🔄</div>
-            <h3 class="step-title">Kembalikan & Selesai</h3>
-            <p class="step-desc">Kembalikan barang, deposit jaminan otomatis dikembalikan simulasi, dan berikan ulasan bintang 5!</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- IMPACT SECTION: ECONOMIC & SOCIAL -->
-    <section class="section impact-section">
-      <div class="container">
-        <div class="impact-banner card">
-          <div class="impact-content">
-            <span class="impact-pill">Dampak Nyata</span>
-            <h2 class="impact-title">Bukan Sekadar Sewa Menyewa, Ini Gerakan Berbagi Berkelanjutan.</h2>
-            <p class="impact-desc">
-              SHARENA menggerakkan sirkularitas barang untuk mengurangi pemborosan dan membuka peluang finansial bagi siapa saja.
+        <div class="how-layout">
+          <div class="how-intro">
+            <span class="eyebrow">03 / Alur Transaksi</span>
+            <h2 class="section-title">Enam Langkah Sederhana</h2>
+            <p class="how-lead">
+              Dari pencarian jadwal hingga pengembalian deposit simulasi, seluruh proses dirancang transparan dan terdokumentasi di sistem.
             </p>
+            <router-link to="/about" class="editorial-link">Pelajari Mekanisme Keamanan &rarr;</router-link>
+          </div>
 
-            <div class="impact-two-cols">
-              <div class="impact-col">
-                <div class="impact-col-icon">💰</div>
-                <h4 class="impact-col-title">Nilai Ekonomi</h4>
-                <ul class="impact-col-list">
-                  <li>Pemilik memperoleh passive income dari barang yang jarang dipakai.</li>
-                  <li>Penyewa menghemat hingga 90% dibanding membeli baru untuk kebutuhan sesaat.</li>
-                  <li>Membuka peluang usaha mikro bagi pegiat kreatif dan komunitas.</li>
-                </ul>
+          <div class="steps-list">
+            <div v-for="step in howSteps" :key="step.num" class="step-row">
+              <div class="step-num">{{ step.num }}</div>
+              <div class="step-content">
+                <h3 class="step-title">{{ step.title }}</h3>
+                <p class="step-desc">{{ step.desc }}</p>
               </div>
-
-              <div class="impact-col">
-                <div class="impact-col-icon">🌿</div>
-                <h4 class="impact-col-title">Nilai Sosial & Lingkungan</h4>
-                <ul class="impact-col-list">
-                  <li>Mengurangi limbah konsumsi dan jejak karbon manufaktur barang baru.</li>
-                  <li>Subsidi Tarif Sosial membuka akses teknologi bagi mahasiswa & pelajar.</li>
-                  <li>Membangun ikatan kepercayaan dan gotong royong antaranggota masyarakat.</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="impact-cta-row">
-              <router-link to="/impact" class="btn btn-primary">
-                Pelajari Detail Dampak & Statistik &rarr;
-              </router-link>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CALL TO ACTION BANNER -->
-    <section class="section cta-section">
-      <div class="container">
-        <div class="cta-box">
-          <div class="cta-inner">
-            <h2 class="cta-headline">Mulai Berbagi dan Ciptakan Dampak Bersama SHARENA.</h2>
-            <p class="cta-sub">
-              Punya kamera, tenda, atau proyektor yang hanya dipakai sesekali? Daftarkan barangmu hari ini dan dapatkan penghasilan tambahan, atau temukan barang impianmu untuk proyek esok hari.
-            </p>
-            <div class="cta-buttons">
-              <router-link to="/register" class="btn btn-primary btn-lg">Daftar Akun Gratis</router-link>
-              <router-link to="/explore" class="btn btn-outline btn-lg cta-btn-white">Jelajahi Katalog</router-link>
-            </div>
+    <!-- ECONOMIC & SOCIAL IMPACT ASYMMETRICAL SPLIT -->
+    <section class="impact-split-section">
+      <div class="container impact-split-grid">
+        <div class="impact-dark-panel">
+          <span class="eyebrow eyebrow-light">04 / Dampak Ekonomi & Sosial</span>
+          <h2 class="impact-dark-title">Akses Lebih Bernilai daripada Kepemilikan.</h2>
+          <p class="impact-dark-desc">
+            SHARENA menggerakkan sirkularitas barang antarpengguna untuk menekan pembelian konsumtif sementara dan membuka peluang penghasilan tambahan.
+          </p>
+          <router-link to="/impact" class="btn btn-outline-light">
+            Lihat Statistik Dampak & Kalkulator &rarr;
+          </router-link>
+        </div>
+
+        <div class="impact-details-col">
+          <div class="impact-block">
+            <span class="eyebrow">Nilai Ekonomi</span>
+            <h3>Penghasilan Tambahan & Penghematan Nyata</h3>
+            <ul class="editorial-list">
+              <li>Membantu pemilik barang mengoptimalkan aset yang jarang digunakan menjadi penghasilan tambahan.</li>
+              <li>Membantu penyewa menghemat biaya dibandingkan membeli unit baru untuk kebutuhan temporer.</li>
+              <li>Membuka peluang usaha mikro lokal bagi mahasiswa dan pelaku UMKM.</li>
+            </ul>
           </div>
+
+          <div class="impact-block">
+            <span class="eyebrow">Nilai Sosial & Lingkungan</span>
+            <h3>Budaya Berbagi yang Berkelanjutan</h3>
+            <ul class="editorial-list">
+              <li>Mendorong pemanfaatan barang berulang kali untuk mengurangi limbah konsumsi.</li>
+              <li>Program Tarif Sosial membuka akses peralatan edukasi dan proyek bagi mahasiswa.</li>
+              <li>Membangun kepercayaan antarmasyarakat melalui verifikasi dan dokumentasi kondisi barang.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUBLIC MEET OUR TEAM SECTION -->
+    <TeamSection />
+
+    <!-- CLOSING EDITORIAL CTA -->
+    <section class="closing-cta-section">
+      <div class="container closing-cta-inner">
+        <span class="eyebrow">Mulai Bersama SHARENA</span>
+        <h2 class="closing-title">Mulai Berbagi dan Ciptakan Dampak Bersama.</h2>
+        <p class="closing-sub">
+          Sewakan barang yang jarang kamu pakai atau temukan perlengkapan yang kamu butuhkan hari ini tanpa harus membeli.
+        </p>
+        <div class="closing-actions">
+          <router-link to="/register" class="btn btn-primary btn-lg">Daftar Akun Gratis</router-link>
+          <router-link to="/explore" class="btn btn-outline btn-lg">Jelajahi Katalog</router-link>
         </div>
       </div>
     </section>
@@ -324,6 +297,8 @@ import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { api } from '../services/api';
 import ProductCard from '../components/ProductCard.vue';
+import TeamSection from '../components/TeamSection.vue';
+import { useTilt3D } from '../composables/useTilt3D';
 
 const router = useRouter();
 
@@ -337,6 +312,22 @@ const totalProductsCount = ref(0);
 const activeTab = ref('all');
 const impactStats = ref(null);
 
+const {
+  targetRef: heroStageRef,
+  tiltStyle: heroStageStyle,
+  onMouseMove: onHeroMove,
+  onMouseLeave: onHeroLeave
+} = useTilt3D({ maxTilt: 4, perspective: 1100, liftZ: 8, scale: 1 });
+
+const howSteps = [
+  { num: '01', title: 'Cari Barang', desc: 'Temukan barang yang kamu perlukan berdasarkan kategori, lokasi, harga sewa, dan label tarif sosial.' },
+  { num: '02', title: 'Pilih Tanggal Penyewaan', desc: 'Tentukan rentang tanggal mulai dan selesai. Sistem otomatis mencegah jadwal benturan dan menghitung biaya sewa serta deposit.' },
+  { num: '03', title: 'Ajukan Booking', desc: 'Kirim permintaan sewa dengan catatan untuk pemilik dan persetujuan perjanjian sewa digital SHARENA.' },
+  { num: '04', title: 'Tunggu Persetujuan Pemilik', desc: 'Pemilik meninjau permintaan sewa, kemudian kamu dapat menyelesaikan pembayaran simulasi.' },
+  { num: '05', title: 'Gunakan Barang', desc: 'Serah terima barang disertai foto kondisi sebelum pemakaian untuk transparansi kedua pihak.' },
+  { num: '06', title: 'Kembalikan Barang', desc: 'Ajukan pengembalian disertai foto kondisi sesudah sewa, deposit diproses kembali dalam simulasi, dan berikan ulasan.' }
+];
+
 function formatMillions(val) {
   const millions = (Number(val || 0) / 1000000).toFixed(1);
   return millions.replace('.0', '');
@@ -344,18 +335,16 @@ function formatMillions(val) {
 
 async function loadData() {
   try {
-    // Categories
-    const catRes = await api.categories.getAll();
-    categories.value = catRes.categories || [];
+    const [catRes, prodRes, impactRes] = await Promise.all([
+      api.categories.getAll(),
+      api.products.getAll({ limit: 12 }),
+      api.impact.getStats()
+    ]);
 
-    // Products
-    const prodRes = await api.products.getAll({ limit: 12 });
+    categories.value = catRes.categories || [];
     allFeaturedProducts.value = prodRes.data || [];
     featuredProducts.value = allFeaturedProducts.value;
     totalProductsCount.value = prodRes.pagination?.total || 20;
-
-    // Impact
-    const impactRes = await api.impact.getStats();
     impactStats.value = impactRes.data || null;
   } catch (error) {
     console.error('Failed to load landing data', error);
@@ -389,592 +378,669 @@ onMounted(() => {
 
 <style scoped>
 .landing-page {
-  padding-bottom: 40px;
+  background: var(--white);
 }
 
-/* HERO */
+/* HERO SECTION */
 .hero-section {
-  padding: 50px 0 70px;
-  background: radial-gradient(circle at top right, rgba(230, 245, 238, 0.7) 0%, rgba(248, 250, 248, 1) 60%);
+  background: linear-gradient(180deg, var(--alabaster) 0%, var(--white) 100%);
+  padding: clamp(48px, 6vw, 88px) 0 clamp(64px, 7vw, 100px);
+  border-bottom: 1px solid var(--line);
 }
 
-.hero-container {
+.hero-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 50px;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(36px, 5vw, 72px);
   align-items: center;
 }
 
-.hero-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  padding: 6px 14px;
-  border-radius: 9999px;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 20px;
-}
-
-.pill-badge {
-  background: var(--accent);
-  color: var(--secondary);
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 9999px;
-}
-
-.pill-text {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.hero-title {
-  font-size: 2.85rem;
-  font-weight: 800;
-  color: var(--text-main);
-  letter-spacing: -1px;
-  margin-bottom: 18px;
-  line-height: 1.18;
-}
-
-.text-highlight {
-  color: var(--primary);
-  display: inline-block;
-}
-
-.hero-subtitle {
-  font-size: 1.1rem;
-  color: #4A5568;
-  line-height: 1.6;
-  margin-bottom: 32px;
-  max-width: 580px;
-}
-
-/* SEARCH BOX */
-.search-box {
-  display: flex;
-  align-items: center;
-  background: #ffffff;
-  padding: 8px 10px;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  border: 1px solid rgba(21, 150, 107, 0.2);
-  margin-bottom: 30px;
-}
-
-.search-field {
+.hero-eyebrow-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1;
-  padding-left: 10px;
-  color: var(--text-muted);
+  margin-bottom: 20px;
+  flex-wrap: wrap;
 }
 
-.search-input {
-  border: none;
-  outline: none;
-  font-size: 0.95rem;
-  color: var(--text-main);
-  width: 100%;
+.hero-dot {
+  color: var(--muted);
 }
 
-.search-divider {
-  width: 1px;
-  height: 32px;
-  background-color: var(--border);
-  margin: 0 12px;
+.hero-tagline {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.04em;
 }
 
-.search-category {
-  padding-right: 10px;
+.hero-title {
+  font-size: clamp(2.3rem, 4.5vw, 3.85rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin-bottom: 24px;
 }
 
-.category-select {
-  border: none;
-  outline: none;
-  font-size: 0.88rem;
-  color: var(--text-main);
-  background: transparent;
+.title-italic {
   font-weight: 500;
+  color: var(--muted);
+}
+
+.hero-subtitle {
+  font-size: clamp(0.98rem, 1.3vw, 1.1rem);
+  color: var(--charcoal);
+  line-height: 1.68;
+  max-width: 560px;
+  margin-bottom: 36px;
+}
+
+/* Integrated Borderless Hairline Search Bar */
+.hero-search {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 2px solid var(--ink);
+  background: var(--white);
+  padding: 6px 6px 6px 14px;
+  gap: 8px;
+  margin-bottom: 40px;
+  box-shadow: var(--shadow-sm);
+}
+
+.search-input-wrap {
+  flex: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.search-icon {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.hero-search-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 0.94rem;
+  color: var(--ink);
+  background: transparent;
+}
+
+.hero-cat-select {
+  border: none;
+  border-left: 1px solid var(--line);
+  padding: 0 12px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  outline: none;
   cursor: pointer;
 }
 
-.btn-search {
-  padding: 12px 24px;
+.hero-search-btn {
+  white-space: nowrap;
 }
 
-.hero-stats {
+/* Inline Metrics */
+.hero-metrics {
   display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: 0.85rem;
+  gap: 28px;
+  flex-wrap: wrap;
 }
 
-.stat-item {
+.metric-unit {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
-.stat-number {
+.metric-val {
   font-family: var(--font-heading);
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 800;
-  color: var(--secondary);
+  color: var(--ink);
 }
 
-.stat-label {
-  color: var(--text-muted);
-  font-size: 0.75rem;
+.metric-lbl {
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
 }
 
-.stat-sep {
-  color: #cbd5e1;
+.metric-sep {
+  width: 1px;
+  height: 32px;
+  background: var(--line);
 }
 
-/* HERO VISUAL STACK */
+/* 3D Layered Studio Product Showcase */
 .hero-visual {
   position: relative;
-  height: 420px;
+  perspective: 1100px;
 }
 
-.visual-stack {
+.stage-composition {
   position: relative;
+  padding-bottom: 44px;
+  padding-left: 24px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.stage-primary {
+  display: block;
+  position: relative;
+  aspect-ratio: 4 / 4.3;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--alabaster);
+  box-shadow: 0 28px 60px rgba(17, 17, 17, 0.16);
+  transform: translateZ(20px);
+}
+
+.stage-img {
   width: 100%;
   height: 100%;
-}
-
-.floating-card {
-  position: absolute;
-  background: #ffffff;
-  padding: 12px;
-  box-shadow: var(--shadow-xl);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  transition: transform 0.3s;
-}
-
-.floating-card:hover {
-  transform: translateY(-4px);
-}
-
-.float-img {
-  width: 68px;
-  height: 68px;
-  border-radius: 10px;
   object-fit: cover;
+  display: block;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.float-info {
+.stage-primary:hover .stage-img {
+  transform: scale(1.04);
+}
+
+.stage-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px 22px;
+  background: linear-gradient(180deg, transparent 0%, rgba(17, 17, 17, 0.84) 100%);
+  color: var(--white);
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
-.float-title {
+.cap-cat {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #D4D4D4;
+}
+
+.cap-name {
+  font-family: var(--font-heading);
+  font-size: 0.96rem;
   font-weight: 700;
-  font-size: 0.92rem;
-  color: var(--text-main);
 }
 
-.float-price {
-  font-size: 0.82rem;
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.float-badge {
-  margin-left: auto;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 4px 8px;
-  background: #fef3c7;
-  color: #92400e;
-  border-radius: 9999px;
-}
-
-.card-1 {
-  top: 30px;
-  left: 20px;
-  width: 320px;
-  z-index: 2;
-}
-
-.card-2 {
-  bottom: 50px;
-  right: 10px;
-  width: 300px;
-  z-index: 1;
-}
-
-.card-3 {
-  top: 190px;
-  left: 100px;
-  z-index: 3;
-  padding: 14px 20px;
-}
-
-.impact-badge-content {
+.stage-secondary {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 44%;
+  aspect-ratio: 4 / 3.2;
+  background: var(--white);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 22px 44px rgba(17, 17, 17, 0.18);
+  transform: translateZ(46px);
+  overflow: hidden;
   display: flex;
+  flex-direction: column;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage-secondary:hover {
+  transform: translateZ(60px) translateY(-4px);
+}
+
+.stage-secondary .stage-img {
+  height: 76%;
+  border-radius: 2px;
+}
+
+.stage-mini-meta {
+  padding: 8px 4px 2px;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  font-size: 0.7rem;
+  color: var(--muted);
 }
 
-.impact-icon {
-  font-size: 1.8rem;
+.stage-mini-meta strong {
+  color: var(--ink);
 }
 
-.impact-title {
+.stage-spec-tag {
+  position: absolute;
+  top: 22px;
+  right: -12px;
+  background: var(--ink);
+  color: var(--white);
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 18px 36px rgba(17, 17, 17, 0.22);
+  transform: translateZ(54px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: transform 0.3s ease;
+}
+
+.stage-spec-tag:hover {
+  transform: translateZ(68px) translateY(-2px);
+}
+
+.spec-eyebrow {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #A3A3A3;
+}
+
+.spec-value {
+  font-family: var(--font-heading);
+  font-size: 0.84rem;
   font-weight: 700;
-  font-size: 0.92rem;
-  color: var(--secondary);
 }
 
-.impact-sub {
-  font-size: 0.78rem;
-  color: var(--text-muted);
+/* SHARED SECTION HEADS */
+.categories-section,
+.featured-section,
+.how-section,
+.impact-split-section {
+  padding: clamp(64px, 7vw, 104px) 0;
+  border-bottom: 1px solid var(--line);
 }
 
-/* SECTIONS COMMON */
-.section {
-  padding: 60px 0;
-}
-
-.section-header {
+.section-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 32px;
+  gap: 20px;
   flex-wrap: wrap;
-  gap: 16px;
-}
-
-.section-header-center {
-  text-align: center;
-  max-width: 640px;
-  margin: 0 auto 48px;
-}
-
-.section-tag {
-  color: var(--primary);
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  display: block;
-  margin-bottom: 4px;
-}
-
-.section-title {
-  font-size: 1.9rem;
-  font-weight: 800;
-  color: var(--text-main);
-  letter-spacing: -0.5px;
-}
-
-.section-desc {
-  font-size: 0.98rem;
-  color: var(--text-muted);
-  margin-top: 8px;
-  line-height: 1.5;
-}
-
-.view-all-link {
-  color: var(--primary);
-  font-weight: 600;
-  font-size: 0.92rem;
-}
-
-/* CATEGORIES GRID */
-.categories-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 18px;
-}
-
-.category-card {
-  padding: 20px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.category-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--primary);
-}
-
-.cat-icon-box {
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
-  background-color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.6rem;
-  margin-bottom: 12px;
-}
-
-.cat-name {
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--text-main);
-  margin-bottom: 4px;
-}
-
-.cat-desc {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  line-height: 1.3;
-  margin-bottom: 8px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.cat-count {
-  font-size: 0.72rem;
-  color: var(--primary);
-  font-weight: 600;
-  margin-top: auto;
-}
-
-/* FILTER TABS */
-.filter-tabs {
-  display: flex;
-  gap: 8px;
-}
-
-.tab-btn {
-  padding: 8px 16px;
-  border-radius: 9999px;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  color: var(--text-main);
-  transition: all 0.2s;
-}
-
-.tab-btn:hover {
-  background: #f1f5f3;
-}
-
-.tab-btn.active {
-  background: var(--primary);
-  color: #ffffff;
-  border-color: var(--primary);
-}
-
-/* PRODUCTS GRID */
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 24px;
   margin-bottom: 40px;
 }
 
-.center-cta {
+.section-title {
+  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  font-weight: 800;
+  margin-top: 8px;
+}
+
+.editorial-link {
+  font-family: var(--font-heading);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 3px;
+  transition: opacity 0.2s, transform 0.2s;
+  display: inline-block;
+}
+
+.editorial-link:hover {
+  opacity: 0.65;
+  transform: translateX(3px);
+}
+
+/* CATEGORIES EDITORIAL STRIP */
+.category-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--line);
+}
+
+.category-row-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 20px;
+  min-width: 0;
+  max-width: 100%;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.category-row-item:nth-child(odd) {
+  border-right: 1px solid var(--line);
+}
+
+.category-row-item:hover {
+  background-color: var(--alabaster);
+  transform: perspective(700px) translate3d(0, -1px, 8px);
+}
+
+.cat-index {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.cat-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cat-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.cat-desc {
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.cat-count {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cat-arrow {
+  font-weight: 700;
+  transition: transform 0.2s;
+}
+
+.category-row-item:hover .cat-arrow {
+  transform: translateX(4px);
+}
+
+/* FEATURED FILTER TABS */
+.filter-tabs {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.tab-link {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 6px 0;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.tab-link:hover {
+  color: var(--ink);
+}
+
+.tab-link.active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 36px 24px;
+}
+
+.empty-editorial {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.section-footer-cta {
+  margin-top: 52px;
   text-align: center;
 }
 
 /* HOW IT WORKS */
-.how-it-works-section {
-  background-color: #ffffff;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-
-.steps-grid {
+.how-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 24px;
+  grid-template-columns: 0.9fr 1.3fr;
+  gap: 64px;
+  align-items: start;
 }
 
-.step-card {
-  padding: 28px 24px;
-  position: relative;
-  background: #fcfdfc;
+.how-intro {
+  position: sticky;
+  top: 100px;
+}
+
+.how-lead {
+  font-size: 0.98rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 16px 0 28px;
+}
+
+.steps-list {
+  border-top: 1px solid var(--line);
+}
+
+.step-row {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .step-num {
-  position: absolute;
-  top: 16px;
-  right: 20px;
   font-family: var(--font-heading);
-  font-size: 1.8rem;
+  font-size: 1.1rem;
   font-weight: 800;
-  color: #e2e8e5;
-}
-
-.step-icon {
-  font-size: 2rem;
-  margin-bottom: 14px;
+  color: var(--ink);
 }
 
 .step-title {
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .step-desc {
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  line-height: 1.5;
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.6;
 }
 
-/* IMPACT BANNER */
-.impact-banner {
-  background: linear-gradient(135deg, #105C46 0%, #0D3E30 100%);
-  color: #ffffff;
-  padding: 48px 40px;
-  border-radius: var(--radius-xl);
-  border: none;
-}
-
-.impact-pill {
-  background: rgba(230, 245, 238, 0.2);
-  color: #A7F3D0;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.impact-title {
-  color: #ffffff;
-  font-size: 2rem;
-  font-weight: 800;
-  margin: 16px 0;
-  max-width: 720px;
-  line-height: 1.25;
-}
-
-.impact-desc {
-  font-size: 1rem;
-  color: #D1FAE5;
-  margin-bottom: 32px;
-  max-width: 680px;
-}
-
-.impact-two-cols {
+/* IMPACT ASYMMETRICAL SPLIT */
+.impact-split-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  margin-bottom: 32px;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 48px;
+  align-items: stretch;
 }
 
-.impact-col {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-lg);
-  padding: 24px;
+.impact-dark-panel {
+  background: var(--ink);
+  color: var(--white);
+  padding: clamp(36px, 5vw, 56px);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
 }
 
-.impact-col-icon {
-  font-size: 1.8rem;
-  margin-bottom: 8px;
+.eyebrow-light {
+  color: #A3A3A3;
 }
 
-.impact-col-title {
-  color: #ffffff;
-  font-size: 1.15rem;
-  font-weight: 700;
-  margin-bottom: 12px;
+.impact-dark-title {
+  color: var(--white);
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.15;
 }
 
-.impact-col-list {
-  padding-left: 20px;
+.impact-dark-desc {
+  color: #D4D4D4;
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.btn-outline-light {
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: var(--white);
+  background: transparent;
+}
+
+.btn-outline-light:hover {
+  background: var(--white);
+  color: var(--ink);
+}
+
+.impact-details-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+}
+
+.impact-block {
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.impact-block:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.impact-block h3 {
+  font-size: 1.2rem;
+  margin: 8px 0 12px;
+}
+
+.editorial-list {
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 0.88rem;
-  color: #E2E8F0;
 }
 
-/* CTA BOX */
-.cta-box {
-  background: var(--surface);
-  border: 2px solid var(--accent);
-  border-radius: var(--radius-xl);
-  padding: 60px 40px;
+.editorial-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 0.9rem;
+  color: var(--charcoal);
+}
+
+.editorial-list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--muted);
+}
+
+/* CLOSING CTA */
+.closing-cta-section {
+  padding: clamp(72px, 8vw, 112px) 0 20px;
+}
+
+.closing-cta-inner {
   text-align: center;
-  box-shadow: var(--shadow-lg);
+  max-width: 720px;
 }
 
-.cta-inner {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-.cta-headline {
-  font-size: 2.1rem;
+.closing-title {
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
   font-weight: 800;
-  color: var(--secondary);
-  margin-bottom: 16px;
-  line-height: 1.2;
+  margin: 14px 0 18px;
 }
 
-.cta-sub {
+.closing-sub {
+  color: var(--muted);
   font-size: 1rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-  margin-bottom: 28px;
+  margin-bottom: 32px;
 }
 
-.cta-buttons {
+.closing-actions {
   display: flex;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
-.cta-btn-white {
-  background: #ffffff;
-}
-
-/* RESPONSIVE */
-@media (max-width: 992px) {
-  .hero-container {
+@media (max-width: 1080px) {
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero-grid {
     grid-template-columns: 1fr;
   }
-  .hero-title {
-    font-size: 2.3rem;
+  .stage-spec-tag {
+    right: 12px;
   }
-  .impact-two-cols {
+  .how-layout,
+  .impact-split-grid {
     grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .how-intro {
+    position: static;
   }
 }
 
-@media (max-width: 640px) {
-  .search-box {
+@media (max-width: 768px) {
+  .hero-search {
     flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--ink);
   }
-  .search-divider {
+  .hero-cat-select {
+    border-left: none;
+    border-top: 1px solid var(--line);
+    padding: 10px 0;
+  }
+  .category-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .category-row-item {
+    padding: 18px 8px;
+    gap: 12px;
+  }
+  .cat-desc {
+    white-space: normal;
+  }
+  .category-row-item:nth-child(odd) {
+    border-right: none;
+  }
+  .products-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .stage-composition {
+    padding-left: 0;
+    padding-bottom: 0;
+  }
+  .stage-secondary {
     display: none;
-  }
-  .btn-search {
-    width: 100%;
-  }
-  .hero-title {
-    font-size: 1.9rem;
-  }
-  .cta-headline {
-    font-size: 1.6rem;
   }
 }
 </style>

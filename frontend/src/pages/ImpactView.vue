@@ -1,107 +1,94 @@
 <template>
   <div class="impact-page container">
-    <!-- HERO HEADER -->
-    <div class="impact-hero card">
+    <!-- EDITORIAL HERO -->
+    <header class="impact-hero">
       <div class="hero-inner">
-        <span class="badge badge-social mb-2">🌿 Nilai Berkelanjutan SHARENA</span>
+        <span class="eyebrow">Keberlanjutan & Dampak Sosial</span>
         <h1 class="hero-title">Dampak Ekonomi & Sosial Ekonomi Berbagi</h1>
         <p class="hero-desc">
-          SHARENA bukan sekadar marketplace transaksi sewa. Kami membangun ekosistem di mana kepemilikan barang tidak lagi menjadi beban, melainkan aset sirkular yang memberikan manfaat ekonomi nyata bagi pemilik dan penghematan besar bagi penyewa.
+          SHARENA membangun ekosistem di mana kepemilikan barang tidak lagi menjadi beban finansial, melainkan aset sirkular yang memberi nilai ekonomi bagi pemilik dan penghematan nyata bagi penyewa.
         </p>
-
-        <div class="disclaimer-badge">
-          📌 {{ stats?.disclaimer || 'Seluruh angka penghematan dan dampak ekonomi merupakan estimasi berbasis data transaksi di sistem SHARENA.' }}
+        <div class="disclaimer-line">
+          {{ stats?.disclaimer || 'Seluruh angka penghematan dan dampak ekonomi merupakan estimasi berbasis data transaksi di sistem SHARENA.' }}
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- LIVE METRICS GRID FROM DATABASE -->
-    <div class="metrics-grid">
-      <div class="impact-stat-card card">
-        <div class="stat-top">
-          <span class="stat-icon">💰</span>
-          <span class="stat-category">Ekonomi Pemilik</span>
-        </div>
+    <!-- OPEN ARCHITECTURAL METRICS STRIP (No repetitive stat boxes) -->
+    <section class="metrics-strip">
+      <div class="metric-cell">
+        <span class="eyebrow">01 / Ekonomi Pemilik</span>
         <div class="stat-val">Rp {{ formatRupiah(stats?.estimated_owner_earnings || 0) }}</div>
         <div class="stat-lbl">Estimasi Pendapatan Tambahan Pemilik</div>
-        <p class="stat-footnote">Dari transaksi sewa aktif dan selesai yang tercatat di database.</p>
+        <p class="stat-footnote">Dari transaksi sewa aktif dan selesai yang tercatat di PostgreSQL.</p>
       </div>
 
-      <div class="impact-stat-card card">
-        <div class="stat-top">
-          <span class="stat-icon">🏷️</span>
-          <span class="stat-category">Penghematan Penyewa</span>
-        </div>
+      <div class="metric-cell">
+        <span class="eyebrow">02 / Penghematan Penyewa</span>
         <div class="stat-val">Rp {{ formatRupiah(stats?.estimated_renter_savings || 0) }}</div>
         <div class="stat-lbl">Estimasi Penghematan Pengeluaran</div>
-        <p class="stat-footnote">Dihitung dari selisih perkiraan harga beli baru dikurangi biaya sewa.</p>
+        <p class="stat-footnote">Selisih estimasi harga beli baru dikurangi total biaya sewa.</p>
       </div>
 
-      <div class="impact-stat-card card">
-        <div class="stat-top">
-          <span class="stat-icon">🔄</span>
-          <span class="stat-category">Sirkularitas Aset</span>
-        </div>
+      <div class="metric-cell">
+        <span class="eyebrow">03 / Sirkularitas Aset</span>
         <div class="stat-val">{{ stats?.reused_items_count || 0 }} Aset</div>
-        <div class="stat-lbl">Barang Digunakan Berulang Kali</div>
-        <p class="stat-footnote">Mengurangi pembelian berlebihan atas barang yang hanya dibutuhkan temporer.</p>
+        <div class="stat-lbl">Barang Digunakan Kembali</div>
+        <p class="stat-footnote">Mengurangi pembelian berlebih untuk kebutuhan sementara.</p>
       </div>
 
-      <div class="impact-stat-card card">
-        <div class="stat-top">
-          <span class="stat-icon">🎓</span>
-          <span class="stat-category">Akses Sosial</span>
-        </div>
+      <div class="metric-cell">
+        <span class="eyebrow">04 / Akses Sosial</span>
         <div class="stat-val">{{ stats?.social_price_products || 0 }} Barang</div>
-        <div class="stat-lbl">Barang Bertarif Sosial / Mahasiswa</div>
-        <p class="stat-footnote">Disediakan pemilik dengan subsidi harga untuk mendukung edukasi & UMKM.</p>
+        <div class="stat-lbl">Barang Bertarif Sosial</div>
+        <p class="stat-footnote">Ditawarkan pemilik dengan tarif subsidi bagi pelajar, mahasiswa, dan komunitas.</p>
       </div>
-    </div>
+    </section>
 
     <!-- INTERACTIVE SAVINGS CALCULATOR -->
-    <section class="calculator-section card">
-      <div class="calc-header">
-        <h2 class="calc-title">🧮 Kalkulator Simulasi Penghematan Anda</h2>
-        <p class="calc-desc">Lihat berapa rupiah yang bisa Anda hemat dengan menyewa di SHARENA dibanding membeli unit baru.</p>
-      </div>
+    <section class="calculator-section">
+      <div class="calc-grid">
+        <div class="calc-copy">
+          <span class="eyebrow">Simulasi Penghematan</span>
+          <h2 class="calc-title">Kalkulator Penghematan Sewa vs Beli</h2>
+          <p class="calc-desc">
+            Pilih jenis barang dan rencana durasi sewa untuk melihat estimasi perbandingan biaya beli baru dibandingkan menyewa di SHARENA.
+          </p>
 
-      <div class="calc-body">
-        <div class="calc-inputs-row">
-          <div class="form-group flex-1">
-            <label class="form-label">Pilih Barang yang Anda Butuhkan</label>
-            <select v-model="calcItem" class="form-select">
-              <option v-for="item in sampleCalculatorItems" :key="item.name" :value="item">
-                {{ item.name }} (Harga Beli ~Rp {{ formatRupiah(item.retailPrice) }})
-              </option>
-            </select>
-          </div>
+          <div class="calc-inputs">
+            <div class="form-group">
+              <label class="form-label">Pilih Barang</label>
+              <select v-model="calcItem" class="form-select">
+                <option v-for="item in sampleCalculatorItems" :key="item.name" :value="item">
+                  {{ item.name }} (~Rp {{ formatRupiah(item.retailPrice) }})
+                </option>
+              </select>
+            </div>
 
-          <div class="form-group flex-1">
-            <label class="form-label">Rencana Durasi Pemakaian (Hari)</label>
-            <input v-model.number="calcDays" type="number" min="1" max="30" class="form-input" />
+            <div class="form-group">
+              <label class="form-label">Durasi Pemakaian (Hari)</label>
+              <input v-model.number="calcDays" type="number" min="1" max="30" class="form-input" />
+            </div>
           </div>
         </div>
 
-        <!-- Calculated Result Box -->
-        <div class="calc-result-box">
-          <div class="calc-res-item">
-            <span class="res-lbl">Biaya Membeli Unit Baru</span>
-            <span class="res-num text-danger">Rp {{ formatRupiah(calcItem.retailPrice) }}</span>
+        <div class="calc-result-panel">
+          <div class="calc-res-row">
+            <span class="res-lbl">Estimasi Harga Beli Baru</span>
+            <span class="res-num">Rp {{ formatRupiah(calcItem.retailPrice) }}</span>
           </div>
-
-          <div class="calc-res-sep">VS</div>
-
-          <div class="calc-res-item">
+          <div class="calc-res-row">
             <span class="res-lbl">Biaya Sewa di SHARENA ({{ calcDays }} Hari)</span>
-            <span class="res-num text-primary">Rp {{ formatRupiah(calcItem.rentalPerDay * calcDays) }}</span>
+            <span class="res-num">Rp {{ formatRupiah(calcItem.rentalPerDay * calcDays) }}</span>
           </div>
-
-          <div class="calc-res-sep">=</div>
-
-          <div class="calc-res-item highlight-saving">
-            <span class="res-lbl">Potensi Penghematan Anda</span>
-            <span class="res-num-lg">Rp {{ formatRupiah(Math.max(0, calcItem.retailPrice - (calcItem.rentalPerDay * calcDays))) }}</span>
-            <span class="save-percent">(Hemat ~{{ Math.round((1 - (calcItem.rentalPerDay * calcDays) / calcItem.retailPrice) * 100) }}%)</span>
+          <div class="calc-res-highlight">
+            <span class="eyebrow eyebrow-light">Potensi Penghematan (Estimasi)</span>
+            <div class="res-num-lg">
+              Rp {{ formatRupiah(Math.max(0, calcItem.retailPrice - (calcItem.rentalPerDay * calcDays))) }}
+            </div>
+            <div class="save-percent">
+              Hemat ~{{ Math.max(0, Math.round((1 - (calcItem.rentalPerDay * calcDays) / calcItem.retailPrice) * 100)) }}% dibandingkan membeli baru
+            </div>
           </div>
         </div>
       </div>
@@ -109,11 +96,11 @@
 
     <!-- SOCIAL TARIFF SPOTLIGHT -->
     <section class="social-spotlight-section">
-      <div class="section-header">
+      <div class="section-head">
         <div>
-          <span class="section-tag">Kontribusi Sosial Komunitas</span>
-          <h2 class="section-title">Barang dengan Tarif Sosial Terverifikasi</h2>
-          <p class="section-desc">Peralatan yang ditawarkan oleh pemilik dengan diskon khusus untuk tugas mahasiswa, riset, atau aksi sosial.</p>
+          <span class="eyebrow">Kontribusi Sosial Komunitas</span>
+          <h2 class="section-title">Barang Bertarif Sosial</h2>
+          <p class="section-desc">Peralatan dengan tarif subsidi khusus untuk tugas mahasiswa, riset, dan kegiatan sosial.</p>
         </div>
         <router-link to="/explore?social_price=true" class="btn btn-outline">
           Lihat Semua Tarif Sosial &rarr;
@@ -132,7 +119,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { api } from '../services/api';
 import ProductCard from '../components/ProductCard.vue';
 
@@ -170,195 +157,216 @@ onMounted(() => {
 
 <style scoped>
 .impact-page {
-  padding-top: 30px;
-  padding-bottom: 70px;
+  padding-top: 40px;
+  padding-bottom: 88px;
 }
 
 .impact-hero {
-  background: linear-gradient(135deg, #105C46 0%, #15966B 100%);
-  color: #ffffff;
-  padding: 48px 40px;
-  margin-bottom: 32px;
-  border-radius: var(--radius-xl);
+  padding: 40px 0 48px;
+  border-bottom: 1px solid var(--line);
 }
 
 .hero-inner {
-  max-width: 820px;
+  max-width: 780px;
 }
 
 .hero-title {
-  color: #ffffff;
-  font-size: 2.3rem;
+  font-size: clamp(2rem, 3.6vw, 3rem);
   font-weight: 800;
-  margin: 12px 0;
-  line-height: 1.2;
+  margin: 12px 0 18px;
 }
 
 .hero-desc {
-  font-size: 1.05rem;
-  color: #D1FAE5;
-  line-height: 1.6;
-  margin-bottom: 24px;
+  font-size: 1.02rem;
+  color: var(--charcoal);
+  line-height: 1.7;
+  margin-bottom: 20px;
 }
 
-.disclaimer-badge {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 8px 14px;
-  border-radius: var(--radius-md);
-  font-size: 0.8rem;
-  color: #E2E8F0;
+.disclaimer-line {
+  font-size: 0.82rem;
+  color: var(--muted);
+  border-left: 2px solid var(--ink);
+  padding-left: 14px;
 }
 
-.metrics-grid {
+.metrics-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-  margin-bottom: 40px;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--line);
 }
 
-.impact-stat-card {
-  padding: 24px;
+.metric-cell {
+  padding: 36px 24px 36px 0;
+  border-right: 1px solid var(--line);
+  padding-left: 24px;
 }
 
-.stat-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
+.metric-cell:first-child {
+  padding-left: 0;
 }
 
-.stat-icon {
-  font-size: 1.8rem;
-}
-
-.stat-category {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--primary);
-  background: var(--accent);
-  padding: 2px 8px;
-  border-radius: 9999px;
+.metric-cell:last-child {
+  border-right: none;
 }
 
 .stat-val {
-  font-size: 1.8rem;
-  font-weight: 800;
   font-family: var(--font-heading);
-  color: var(--secondary);
-  margin-bottom: 4px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 10px 0 6px;
 }
 
 .stat-lbl {
+  font-size: 0.92rem;
   font-weight: 700;
-  font-size: 0.95rem;
   margin-bottom: 6px;
 }
 
 .stat-footnote {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  line-height: 1.35;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 /* CALCULATOR */
 .calculator-section {
-  padding: 36px 40px;
-  margin-bottom: 50px;
+  padding: 64px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: center;
 }
 
 .calc-title {
-  font-size: 1.5rem;
-  font-weight: 800;
-  margin-bottom: 6px;
+  font-size: 1.75rem;
+  margin: 8px 0 12px;
 }
 
 .calc-desc {
-  color: var(--text-muted);
-  font-size: 0.95rem;
+  color: var(--muted);
+  font-size: 0.94rem;
   margin-bottom: 28px;
 }
 
-.calc-inputs-row {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 24px;
-}
-
-.calc-result-box {
-  background: #f8faf9;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.calc-res-item {
+.calc-result-panel {
+  background: var(--alabaster);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 32px;
   display: flex;
   flex-direction: column;
+  gap: 18px;
+}
+
+.calc-res-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
 }
 
 .res-lbl {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  font-weight: 600;
-  margin-bottom: 4px;
+  font-size: 0.84rem;
+  color: var(--muted);
 }
 
 .res-num {
-  font-size: 1.3rem;
-  font-weight: 800;
   font-family: var(--font-heading);
+  font-size: 1.18rem;
+  font-weight: 700;
 }
 
-.calc-res-sep {
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: #cbd5e1;
+.calc-res-highlight {
+  background: var(--ink);
+  color: var(--white);
+  padding: 22px;
+  border-radius: var(--radius-sm);
 }
 
-.highlight-saving {
-  background: var(--accent);
-  padding: 12px 18px;
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(21, 150, 107, 0.2);
+.eyebrow-light {
+  color: #A3A3A3;
 }
 
 .res-num-lg {
-  font-size: 1.7rem;
-  font-weight: 800;
   font-family: var(--font-heading);
-  color: var(--secondary);
+  font-size: 1.9rem;
+  font-weight: 800;
+  margin: 6px 0 4px;
 }
 
 .save-percent {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--primary);
+  font-size: 0.82rem;
+  color: #D4D4D4;
 }
 
 /* SPOTLIGHT */
-.social-products-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 24px;
+.social-spotlight-section {
+  padding-top: 64px;
 }
 
-@media (max-width: 768px) {
-  .calculator-section {
-    padding: 24px 20px;
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+
+.section-title {
+  font-size: 1.8rem;
+  margin: 6px 0;
+}
+
+.section-desc {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.social-products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px 24px;
+}
+
+@media (max-width: 1024px) {
+  .metrics-strip {
+    grid-template-columns: repeat(2, 1fr);
   }
-  .calc-inputs-row {
-    flex-direction: column;
+  .metric-cell:nth-child(2) {
+    border-right: none;
   }
-  .calc-result-box {
-    flex-direction: column;
-    align-items: flex-start;
+  .metric-cell {
+    border-bottom: 1px solid var(--line);
+    padding: 24px 16px;
+  }
+  .calc-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .social-products-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .metrics-strip {
+    grid-template-columns: 1fr;
+  }
+  .metric-cell {
+    border-right: none;
+    padding: 20px 0;
+  }
+  .social-products-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

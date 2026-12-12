@@ -14,5 +14,14 @@ router.patch('/products/:id/status', adminController.updateProductStatus);
 router.get('/bookings', adminController.getAdminBookings);
 router.get('/disputes', adminController.getAdminDisputes);
 router.patch('/disputes/:id', adminController.resolveDispute);
+router.get('/categories', adminController.getAdminCategories);
+router.post('/categories', adminController.createCategory);
+router.put('/categories/:id', adminController.updateCategory);
+router.delete('/categories/:id', adminController.deleteCategory);
+router.get('/reviews', adminController.getAdminReviews);
+router.delete('/reviews/:id', adminController.deleteReview);
+router.get('/logs', adminController.getAdminLogs);
+router.get('/analytics', adminController.getAdminAnalytics);
+router.get('/analytics/export', adminController.exportAdminAnalytics);
 
 module.exports = router;

@@ -1,62 +1,67 @@
 <template>
   <footer class="footer-wrapper">
-    <div class="container footer-content">
+    <div class="container footer-top">
       <div class="footer-brand">
-        <div class="brand-logo">
-          <div class="logo-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5">
+        <div class="brand-row">
+          <div class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
             </svg>
           </div>
           <span class="logo-name">SHARENA</span>
         </div>
         <p class="brand-desc">
-          Platform Peer-to-Peer Rental Marketplace terdepan di Indonesia. Mengoptimalkan aset barang yang jarang digunakan melalui ekosistem ekonomi berbagi yang aman, transparan, dan berkelanjutan.
+          Platform Peer-to-Peer Rental Marketplace berbasis sharing economy. Mengoptimalkan pemanfaatan barang berkualitas melalui akses bersama yang transparan dan berkelanjutan.
         </p>
-        <div class="tagline-chip">"Share More, Own Less."</div>
+        <div class="tagline-label">"Share More, Own Less."</div>
       </div>
 
-      <div class="footer-links-col">
-        <h4 class="col-title">Navigasi Utama</h4>
-        <ul class="col-list">
-          <li><router-link to="/">Beranda</router-link></li>
-          <li><router-link to="/explore">Jelajahi Semua Barang</router-link></li>
-          <li><router-link to="/impact">Dampak Ekonomi & Sosial</router-link></li>
-          <li><router-link to="/about">Cara Kerja Platform</router-link></li>
-          <li><router-link to="/register">Daftar Akun Baru</router-link></li>
-        </ul>
-      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4 class="col-title">Navigasi</h4>
+          <ul class="col-list">
+            <li><router-link to="/">Beranda</router-link></li>
+            <li><router-link to="/explore">Jelajahi Barang</router-link></li>
+            <li><router-link to="/#how-it-works">Cara Kerja</router-link></li>
+            <li><router-link to="/impact">Dampak Ekonomi & Sosial</router-link></li>
+            <li><router-link to="/#meet-our-team">Meet Our Team</router-link></li>
+            <li><router-link to="/about">Tentang SHARENA</router-link></li>
+          </ul>
+        </div>
 
-      <div class="footer-links-col">
-        <h4 class="col-title">Kategori Populer</h4>
-        <ul class="col-list">
-          <li><router-link to="/explore?category=kamera">Kamera & Fotografi</router-link></li>
-          <li><router-link to="/explore?category=outdoor-camping">Outdoor & Camping</router-link></li>
-          <li><router-link to="/explore?category=elektronik">Elektronik & Gadget</router-link></li>
-          <li><router-link to="/explore?category=event-party">Event & Perlengkapan Pesta</router-link></li>
-          <li><router-link to="/explore?category=rumah-tangga">Peralatan Rumah Tangga</router-link></li>
-        </ul>
-      </div>
+        <div class="footer-col">
+          <h4 class="col-title">Kategori</h4>
+          <ul class="col-list">
+            <li><router-link to="/explore?category=kamera">Kamera & Fotografi</router-link></li>
+            <li><router-link to="/explore?category=outdoor-camping">Outdoor & Camping</router-link></li>
+            <li><router-link to="/explore?category=elektronik">Elektronik</router-link></li>
+            <li><router-link to="/explore?category=event-party">Event & Party</router-link></li>
+            <li><router-link to="/explore?category=rumah-tangga">Rumah Tangga</router-link></li>
+          </ul>
+        </div>
 
-      <div class="footer-links-col">
-        <h4 class="col-title">Keamanan & Bantuan</h4>
-        <ul class="col-list">
-          <li><a href="#rules">Simulasi Deposit & Jaminan</a></li>
-          <li><a href="#agreement">Perjanjian Sewa Digital</a></li>
-          <li><a href="#dispute">Resolusi Pengaduan Sengketa</a></li>
-          <li><a href="#privacy">Kebijakan Privasi Data</a></li>
-          <li><a href="#terms">Syarat & Ketentuan Layanan</a></li>
-        </ul>
+        <div class="footer-col">
+          <h4 class="col-title">Keamanan & Bantuan</h4>
+          <ul class="col-list">
+            <li><router-link to="/about#help">Pusat Bantuan</router-link></li>
+            <li><router-link to="/about#rules">Simulasi Deposit & Jaminan</router-link></li>
+            <li><router-link to="/about#privacy">Kebijakan Privasi</router-link></li>
+            <li><router-link to="/about#terms">Syarat & Ketentuan</router-link></li>
+            <li><router-link to="/about#contact">Kontak & Media Sosial</router-link></li>
+          </ul>
+        </div>
       </div>
     </div>
 
     <div class="footer-bottom">
       <div class="container footer-bottom-inner">
-        <div>&copy; 2026 SHARENA Marketplace. Dikembangkan sebagai Proyek Full-Stack Peer-to-Peer Rental. Seluruh hak cipta dilindungi.</div>
-        <div class="footer-badges">
-          <span class="secure-badge">🔒 JWT Encrypted</span>
-          <span class="secure-badge">🛡️ Role-Based Guard</span>
-          <span class="secure-badge">🌱 Sharing Economy</span>
+        <div>&copy; 2026 SHARENA Marketplace. Program Studi Bisnis Digital. Seluruh hak cipta dilindungi.</div>
+        <div class="footer-meta">
+          <span>JWT Authenticated</span>
+          <span>·</span>
+          <span>PostgreSQL ACID</span>
+          <span>·</span>
+          <span>Sharing Economy</span>
         </div>
       </div>
     </div>
@@ -65,38 +70,38 @@
 
 <style scoped>
 .footer-wrapper {
-  background-color: #1A2421;
-  color: #D1D5DB;
-  border-top: 1px solid #2B3834;
-  margin-top: 80px;
+  background-color: var(--ink);
+  color: #D4D4D4;
+  border-top: 1px solid var(--charcoal);
+  margin-top: 100px;
 }
 
-.footer-content {
+.footer-top {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 40px;
-  padding-top: 60px;
-  padding-bottom: 50px;
+  grid-template-columns: 1.3fr 2fr;
+  gap: 64px;
+  padding-top: 72px;
+  padding-bottom: 64px;
 }
 
 .footer-brand {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
-.brand-logo {
+.brand-row {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.logo-icon {
-  background: var(--primary);
-  color: #ffffff;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
+.logo-mark {
+  background: var(--white);
+  color: var(--ink);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -104,57 +109,67 @@
 
 .logo-name {
   font-family: var(--font-heading);
-  font-size: 1.3rem;
+  font-size: 1.05rem;
   font-weight: 800;
-  color: #ffffff;
+  letter-spacing: 0.16em;
+  color: var(--white);
 }
 
 .brand-desc {
   font-size: 0.88rem;
-  color: #9CA3AF;
-  line-height: 1.6;
+  color: #A3A3A3;
+  line-height: 1.65;
+  max-width: 360px;
 }
 
-.tagline-chip {
-  display: inline-block;
-  align-self: flex-start;
-  padding: 4px 12px;
-  background-color: rgba(21, 150, 107, 0.2);
-  color: #6EE7B7;
-  border-radius: 9999px;
-  font-size: 0.8rem;
+.tagline-label {
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white);
   font-weight: 600;
 }
 
+.footer-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+
 .col-title {
-  color: #ffffff;
-  font-size: 0.95rem;
+  color: var(--white);
+  font-size: 0.76rem;
   font-weight: 700;
-  margin-bottom: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
 }
 
 .col-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 
 .col-list a {
-  color: #9CA3AF;
-  font-size: 0.88rem;
-  transition: color 0.2s;
+  color: #A3A3A3;
+  font-size: 0.86rem;
+  transition: color 0.2s, transform 0.2s;
+  display: inline-block;
 }
 
 .col-list a:hover {
-  color: #10B981;
+  color: var(--white);
+  transform: translateX(3px);
 }
 
 .footer-bottom {
-  border-top: 1px solid #2A3632;
-  padding: 20px 0;
-  font-size: 0.82rem;
-  color: #6B7280;
+  border-top: 1px solid var(--charcoal);
+  padding: 24px 0;
+  font-size: 0.78rem;
+  color: #777777;
 }
 
 .footer-bottom-inner {
@@ -165,29 +180,24 @@
   gap: 12px;
 }
 
-.footer-badges {
+.footer-meta {
   display: flex;
-  gap: 8px;
-}
-
-.secure-badge {
-  background-color: #24302C;
-  color: #9CA3AF;
-  padding: 2px 8px;
-  border-radius: 4px;
+  gap: 10px;
   font-size: 0.72rem;
-  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 @media (max-width: 900px) {
-  .footer-content {
-    grid-template-columns: 1fr 1fr;
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 40px;
   }
 }
 
 @media (max-width: 600px) {
-  .footer-content {
-    grid-template-columns: 1fr;
+  .footer-cols {
+    grid-template-columns: 1fr 1fr;
   }
   .footer-bottom-inner {
     flex-direction: column;

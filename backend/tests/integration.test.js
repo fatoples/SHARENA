@@ -253,6 +253,53 @@ async function runTests() {
     });
     assert(notifs.status === 200 && notifs.data.notifications.length > 0, 'Notifications created and retrieved');
 
+    // 12. Booking Status History & State Machine Guards
+    console.log('\n12. Testing Status History & State Machine Guards...');
+    const bookingDetailRes = await request(`/bookings/${createdBookingId}`, {
+      headers: { Authorization: `Bearer ${renterToken}` }
+    });
+    assert(
+      bookingDetailRes.status === 200 && Array.isArray(bookingDetailRes.data.booking?.status_history) && bookingDetailRes.data.booking.status_history.length >= 4,
+      'Booking detail includes multi-step status_history'
+    );
+
+    const cancelCompletedRes = await request(`/bookings/${createdBookingId}/status`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${renterToken}` },
+      body: { status: 'cancelled' }
+    });
+    assert(cancelCompletedRes.status === 400, 'Cannot cancel an already completed booking (400)');
+
+    // 13. Renter My Reviews & Admin Moderation / Categories / Account Toggle
+    console.log('\n13. Testing Renter Reviews & Admin Category/Account Management...');
+    const myReviewsRes = await request('/reviews/my', {
+      headers: { Authorization: `Bearer ${renterToken}` }
+    });
+    assert(myReviewsRes.status === 200 && myReviewsRes.data.reviews.length > 0, 'GET /api/reviews/my returns renter reviews');
+
+    const adminCatsRes = await request('/admin/categories', {
+      headers: { Authorization: `Bearer ${adminToken}` }
+    });
+    assert(adminCatsRes.status === 200 && adminCatsRes.data.categories.length >= 7, 'GET /api/admin/categories works');
+
+    const newCatRes = await request('/admin/categories', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}` },
+      body: { name: 'Uji Kategori Sementara', description: 'Kategori tes integrasi' }
+    });
+    assert(newCatRes.status === 201 && newCatRes.data.category?.id, 'Admin created temporary category');
+
+    const delCatRes = await request(`/admin/categories/${newCatRes.data.category.id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${adminToken}` }
+    });
+    assert(delCatRes.status === 200, 'Admin deleted temporary category');
+
+    const adminReviewsRes = await request('/admin/reviews', {
+      headers: { Authorization: `Bearer ${adminToken}` }
+    });
+    assert(adminReviewsRes.status === 200 && Array.isArray(adminReviewsRes.data.reviews), 'GET /api/admin/reviews works');
+
     console.log(`\n========================================`);
     console.log(`🎉 TEST SUMMARY: ${passed} PASSED, ${failed} FAILED`);
     console.log(`========================================\n`);

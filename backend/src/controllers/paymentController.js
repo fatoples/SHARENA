@@ -74,6 +74,12 @@ async function simulatePayment(req, res, next) {
 
     const payment = paymentRes.rows[0];
 
+    await client.query(
+      `INSERT INTO booking_status_history (booking_id, status, changed_by, notes)
+       VALUES ($1, 'paid', $2, $3)`,
+      [booking_id, req.user.id, `Pembayaran simulasi selesai (${payment.payment_method}, Ref: ${ref}).`]
+    );
+
     await client.query('COMMIT');
 
     // Notify owner and renter

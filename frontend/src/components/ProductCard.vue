@@ -1,82 +1,82 @@
 <template>
-  <div class="product-card card" @click="goToDetail">
-    <div class="image-wrapper">
-      <img :src="product.primary_image || 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800'" :alt="product.name" class="product-img" loading="lazy" />
+  <article
+    ref="targetRef"
+    class="product-tile"
+    @click="goToDetail"
+    @mousemove="onMouseMove"
+    @mouseleave="onMouseLeave"
+  >
+    <!-- Studio Photography Container with 3D Depth -->
+    <div class="media-stage" :style="tiltStyle">
+      <img
+        :src="getProductImageUrl(product.primary_image)"
+        :alt="product.name"
+        class="product-img"
+        loading="lazy"
+        @error="e => handleImgError(e)"
+      />
 
-      <!-- Top badging -->
-      <div class="badge-overlay">
-        <span v-if="product.social_price" class="badge badge-social" title="Barang dengan subsidi tarif sosial">
-          🌱 Tarif Sosial
+      <!-- Top Floating Minimal Metadata -->
+      <div class="media-top">
+        <span v-if="product.social_price" class="tag-pill tag-social" title="Barang dengan tarif sosial">
+          Tarif Sosial
         </span>
-        <span v-else class="badge badge-category">
+        <span v-else class="tag-pill">
           {{ product.category_name }}
         </span>
 
-        <!-- Favorite button -->
         <button
           class="favorite-btn"
           :class="{ active: isFav }"
+          type="button"
           @click.stop="toggleFav"
           title="Simpan ke Favorit"
+          aria-label="Simpan ke Favorit"
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" :fill="isFav ? '#EF4444' : 'none'" :stroke="isFav ? '#EF4444' : 'currentColor'" stroke-width="2">
+          <svg viewBox="0 0 24 24" width="16" height="16" :fill="isFav ? '#111111' : 'none'" stroke="currentColor" stroke-width="1.8">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
         </button>
       </div>
 
-      <!-- Condition pill -->
-      <div class="condition-tag">
-        Kondisi: {{ product.condition || 'Baik' }}
+      <!-- Hover Reveal Bar -->
+      <div class="hover-reveal">
+        <span class="reveal-cond">{{ product.condition || 'Baik' }} · {{ product.status === 'active' ? 'Tersedia' : 'Nonaktif' }}</span>
+        <span class="reveal-cta">Lihat Detail &rarr;</span>
       </div>
     </div>
 
-    <div class="card-body">
-      <!-- Title -->
-      <h3 class="product-title" :title="product.name">
-        {{ product.name }}
-      </h3>
-
-      <!-- Location -->
-      <div class="product-meta">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-          <circle cx="12" cy="10" r="3"></circle>
-        </svg>
-        <span class="location-text">{{ product.location }}</span>
+    <!-- Borderless Editorial Product Typography -->
+    <div class="tile-info">
+      <div class="tile-meta-top">
+        <span class="tile-location">{{ product.location }}</span>
+        <span class="tile-rating">
+          ★ {{ parseFloat(product.avg_rating) > 0 ? product.avg_rating : 'Baru' }}
+          <span v-if="product.review_count > 0">({{ product.review_count }})</span>
+        </span>
       </div>
 
-      <!-- Owner Info -->
-      <div class="owner-row">
-        <div class="owner-info">
-          <img :src="product.owner_photo || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'" class="owner-avatar" alt="Owner" />
-          <span class="owner-name">{{ product.owner_name?.split(' ')[0] }}</span>
-          <span v-if="product.owner_verification === 'verified'" class="verified-icon" title="Pemilik Terverifikasi">✓</span>
-        </div>
+      <h3 class="product-title" :title="product.name">{{ product.name }}</h3>
 
-        <!-- Rating -->
-        <div class="rating-info">
-          <span class="star-icon">★</span>
-          <span class="rating-num">{{ parseFloat(product.avg_rating) > 0 ? product.avg_rating : 'Baru' }}</span>
-          <span v-if="product.review_count > 0" class="rating-count">({{ product.review_count }})</span>
+      <div class="tile-bottom">
+        <div class="price-block">
+          <span class="price-amount">Rp {{ formatRupiah(product.price_per_day) }}</span>
+          <span class="price-unit">/ hari</span>
+        </div>
+        <div class="owner-meta">
+          <span class="owner-by">{{ product.owner_name?.split(' ')[0] }}</span>
+          <span v-if="product.owner_verification === 'verified'" class="verified-dot" title="Pemilik Terverifikasi">✓</span>
         </div>
       </div>
 
-      <!-- Price Footer -->
-      <div class="card-footer">
-        <div class="price-container">
-          <span class="price-label">Sewa mulai</span>
-          <div class="price-value">
-            <span class="amount">Rp {{ formatRupiah(product.price_per_day) }}</span>
-            <span class="unit">/ hari</span>
-          </div>
-        </div>
-        <div class="deposit-tag" title="Deposit jaminan aman yang dikembalikan setelah rental">
-          Jaminan: Rp {{ formatRupiah(product.deposit_amount) }}
-        </div>
+      <div class="deposit-line">
+        Deposit jaminan Rp {{ formatRupiah(product.deposit_amount) }} ·
+        <span :class="product.status === 'active' ? 'avail-text' : 'unavail-text'">
+          {{ product.status === 'active' ? 'Tersedia' : 'Nonaktif' }}
+        </span>
       </div>
     </div>
-  </div>
+  </article>
 </template>
 
 <script setup>
@@ -85,6 +85,8 @@ import { useRouter } from 'vue-router';
 import { useFavoritesStore } from '../stores/favorites';
 import { useAuthStore } from '../stores/auth';
 import { useToastStore } from '../stores/toast';
+import { useTilt3D } from '../composables/useTilt3D';
+import { getProductImageUrl, handleImgError } from '../utils/media';
 
 const props = defineProps({
   product: {
@@ -97,6 +99,13 @@ const router = useRouter();
 const favStore = useFavoritesStore();
 const auth = useAuthStore();
 const toast = useToastStore();
+
+const { targetRef, tiltStyle, onMouseMove, onMouseLeave } = useTilt3D({
+  maxTilt: 5,
+  perspective: 950,
+  liftZ: 16,
+  scale: 1.015
+});
 
 const isFav = computed(() => favStore.isFavorite(props.product.id));
 
@@ -124,225 +133,217 @@ async function toggleFav() {
 </script>
 
 <style scoped>
-.product-card {
+.product-tile {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   cursor: pointer;
-  height: 100%;
+  background: transparent;
 }
 
-.image-wrapper {
+.media-stage {
   position: relative;
   width: 100%;
-  padding-top: 65%; /* 16:10 aspect */
+  aspect-ratio: 4 / 4.4;
+  background-color: var(--alabaster);
   overflow: hidden;
-  background-color: #f1f5f3;
+  border-radius: var(--radius-md);
+  transform-style: preserve-3d;
+  will-change: transform;
+  box-shadow: 0 2px 10px rgba(17, 17, 17, 0.04);
+  transition: box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-tile:hover .media-stage {
+  box-shadow: 0 24px 44px rgba(17, 17, 17, 0.14);
 }
 
 .product-img {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s ease;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.product-card:hover .product-img {
-  transform: scale(1.05);
+.product-tile:hover .product-img {
+  transform: scale(1.045);
 }
 
-.badge-overlay {
+.media-top {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
+  top: 14px;
+  left: 14px;
+  right: 14px;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   z-index: 2;
+  transform: translateZ(20px);
 }
 
-.badge-category {
-  background-color: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(4px);
-  color: var(--text-main);
-  border: 1px solid rgba(0, 0, 0, 0.05);
+.tag-pill {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 2px;
+}
+
+.tag-social {
+  background: var(--ink);
+  color: var(--white);
 }
 
 .favorite-btn {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(4px);
-  border: none;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(17, 17, 17, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #64748b;
-  transition: all 0.2s;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  color: var(--ink);
+  transition: transform 0.25s ease, background-color 0.2s;
 }
 
 .favorite-btn:hover {
-  transform: scale(1.1);
-  color: #ef4444;
+  transform: scale(1.08);
+  background: var(--white);
 }
 
-.favorite-btn.active {
-  color: #ef4444;
-}
-
-.condition-tag {
+.hover-reveal {
   position: absolute;
-  bottom: 8px;
-  left: 12px;
-  background: rgba(16, 24, 20, 0.7);
-  backdrop-filter: blur(4px);
-  color: #ffffff;
-  font-size: 0.7rem;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: 500;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 16px;
+  background: rgba(17, 17, 17, 0.86);
+  color: var(--white);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.card-body {
-  padding: 16px;
+.product-tile:hover .hover-reveal {
+  transform: translateY(0);
+}
+
+.reveal-cond {
+  color: #D4D4D4;
+}
+
+.reveal-cta {
+  font-weight: 700;
+  color: var(--white);
+}
+
+/* Editorial Typography Underneath — Zero Box */
+.tile-info {
+  padding: 16px 2px 4px;
   display: flex;
   flex-direction: column;
-  flex: 1;
+  gap: 6px;
+}
+
+.tile-meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.tile-location {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 72%;
+}
+
+.tile-rating {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .product-title {
-  font-size: 1rem;
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: var(--ink);
   line-height: 1.35;
-  margin-bottom: 6px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  height: 2.7em;
 }
 
-.product-meta {
+.tile-bottom {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  margin-bottom: 12px;
-}
-
-.location-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.owner-row {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding-bottom: 12px;
-  border-bottom: 1px dashed var(--border);
-  margin-bottom: 12px;
+  align-items: baseline;
+  margin-top: 4px;
 }
 
-.owner-info {
+.price-amount {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.price-unit {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-left: 2px;
+}
+
+.owner-meta {
+  font-size: 0.78rem;
+  color: var(--muted);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
-.owner-avatar {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.owner-name {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-main);
-}
-
-.verified-icon {
-  background: var(--primary);
-  color: #fff;
-  font-size: 0.6rem;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
+.verified-dot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 0.56rem;
+  font-weight: 700;
 }
 
-.rating-info {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 0.82rem;
+.deposit-line {
+  font-size: 0.74rem;
+  color: var(--muted);
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.avail-text {
+  color: var(--ink);
   font-weight: 600;
 }
 
-.star-icon {
-  color: #f59e0b;
-}
-
-.rating-count {
-  font-weight: 400;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-}
-
-.card-footer {
-  margin-top: auto;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-}
-
-.price-container {
-  display: flex;
-  flex-direction: column;
-}
-
-.price-label {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.price-value {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-}
-
-.amount {
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: var(--primary);
-  font-family: var(--font-heading);
-}
-
-.unit {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.deposit-tag {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  background: #f1f5f3;
-  padding: 2px 6px;
-  border-radius: 4px;
+.unavail-text {
+  color: var(--danger);
+  font-weight: 600;
 }
 </style>

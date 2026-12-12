@@ -18,6 +18,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const ownerRoutes = require('./routes/ownerRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const impactRoutes = require('./routes/impactRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
 
 const app = express();
 
@@ -73,6 +74,10 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/owner', ownerRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/impact', impactRoutes);
+app.use('/api/uploads', uploadRoutes);
+
+// Serve uploaded images statically
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Production static file serving if frontend is built
 const frontendDist = path.join(__dirname, '../../frontend/dist');

@@ -1,7 +1,9 @@
+const path = require('path');
 const { Pool } = require('pg');
-require('dotenv').config();
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
+require('dotenv').config({ path: path.resolve(__dirname, '../../../.env') });
 
-const connectionString = process.env.DATABASE_URL || 'postgresql://postgres@127.0.0.1:5432/sharena';
+const connectionString = process.env.DATABASE_URL || 'postgresql://postgres@127.0.0.1:5433/sharena';
 
 const pool = new Pool({
   connectionString,

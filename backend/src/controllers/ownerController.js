@@ -81,7 +81,7 @@ async function getOwnerProducts(req, res, next) {
         c.name AS category_name,
         COALESCE(
           (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800'
+          '/images/products/product-placeholder.png'
         ) AS primary_image,
         COALESCE(ROUND(AVG(r.rating), 1), 0) AS avg_rating,
         COUNT(DISTINCT r.id)::int AS review_count,
@@ -118,7 +118,7 @@ async function getOwnerBookings(req, res, next) {
         p.name AS product_name, p.slug AS product_slug,
         COALESCE(
           (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800'
+          '/images/products/product-placeholder.png'
         ) AS product_image,
         u_renter.full_name AS renter_name, u_renter.email AS renter_email,
         u_renter.phone AS renter_phone, u_renter.profile_photo AS renter_photo
@@ -186,9 +186,32 @@ async function getOwnerRevenue(req, res, next) {
   }
 }
 
+async function getOwnerReviews(req, res, next) {
+  try {
+    const ownerId = req.user.id;
+    const result = await query(
+      `SELECT r.*,
+              p.name AS product_name, p.slug AS product_slug,
+              b.booking_code,
+              u_rev.full_name AS reviewer_name, u_rev.profile_photo AS reviewer_photo
+       FROM reviews r
+       JOIN products p ON r.product_id = p.id
+       JOIN bookings b ON r.booking_id = b.id
+       JOIN users u_rev ON r.reviewer_id = u_rev.id
+       WHERE r.reviewed_user_id = $1
+       ORDER BY r.created_at DESC`,
+      [ownerId]
+    );
+    res.json({ success: true, reviews: result.rows });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getOwnerDashboard,
   getOwnerProducts,
   getOwnerBookings,
-  getOwnerRevenue
+  getOwnerRevenue,
+  getOwnerReviews
 };

@@ -1,8 +1,8 @@
 <template>
-  <div class="booking-detail-page container">
+  <div class="booking-detail-page">
     <!-- Breadcrumb -->
     <div class="breadcrumb">
-      <router-link :to="backRoute">Dashboard</router-link> &gt;
+      <router-link :to="backRoute">{{ backLabel }}</router-link> /
       <span>Detail Booking #{{ booking?.booking_code || '...' }}</span>
     </div>
 
@@ -50,7 +50,7 @@
 
         <!-- Product Summary Card -->
         <div class="product-summary-card card">
-          <img :src="booking.product_image" :alt="booking.product_name" class="summary-img" />
+          <img :src="getProductImageUrl(booking.product_image)" :alt="booking.product_name" class="summary-img" @error="e => handleImgError(e)" />
           <div class="summary-info">
             <h3 class="summary-title">
               <router-link :to="`/product/${booking.product_slug || booking.product_id}`">
@@ -87,7 +87,7 @@
             <div class="participant-item">
               <span class="part-role">Pemilik Barang (Owner)</span>
               <div class="part-user">
-                <img :src="booking.owner_photo || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100'" class="part-avatar" alt="Owner" />
+                <img :src="getAvatarUrl(booking.owner_photo, 'OWNER')" class="part-avatar" alt="Owner" @error="e => handleImgError(e, getDefaultAvatar('OWNER'))" />
                 <div>
                   <strong>{{ booking.owner_name }}</strong>
                   <div class="part-contact">📧 {{ booking.owner_email }}</div>
@@ -99,7 +99,7 @@
             <div class="participant-item">
               <span class="part-role">Penyewa (Renter)</span>
               <div class="part-user">
-                <img :src="booking.renter_photo || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'" class="part-avatar" alt="Renter" />
+                <img :src="getAvatarUrl(booking.renter_photo, 'RENTER')" class="part-avatar" alt="Renter" @error="e => handleImgError(e, getDefaultAvatar('RENTER'))" />
                 <div>
                   <strong>{{ booking.renter_name }}</strong>
                   <div class="part-contact">📧 {{ booking.renter_email }}</div>
@@ -144,6 +144,27 @@
           <div class="signatures-row">
             <span class="sig-badge">✓ Disetujui Penyewa ({{ booking.renter_name }})</span>
             <span class="sig-badge">✓ Disetujui Pemilik ({{ booking.owner_name }})</span>
+          </div>
+        </div>
+
+        <!-- Status Change History -->
+        <div class="history-card card">
+          <h3 class="section-title">Riwayat Perubahan Status</h3>
+          <div v-if="!booking.status_history || booking.status_history.length === 0" class="empty-reports">
+            <p>Belum ada riwayat perubahan status tercatat.</p>
+          </div>
+          <div v-else class="history-timeline">
+            <div v-for="item in booking.status_history" :key="item.id" class="history-item">
+              <div class="history-dot"></div>
+              <div class="history-body">
+                <div class="history-top">
+                  <span :class="['badge', `badge-${item.status.replace('_', '-')}`]">{{ formatStatus(item.status) }}</span>
+                  <span class="history-date">{{ formatDateTime(item.created_at) }}</span>
+                </div>
+                <p class="history-note">{{ item.notes }}</p>
+                <div v-if="item.changed_by_name" class="history-actor">Oleh: {{ item.changed_by_name }}</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -209,6 +230,13 @@
           <div v-if="booking.review" class="alert-box alert-success">
             ⭐ <strong>Ulasan Anda:</strong> {{ booking.review.rating }}/5
             <p>"{{ booking.review.comment }}"</p>
+          </div>
+
+          <!-- Cancel button for pending / approved / awaiting_payment -->
+          <div v-if="['pending', 'approved', 'awaiting_payment'].includes(booking.status) && (isRenter || isOwner || isAdmin)" class="dispute-action-box">
+            <button class="btn-text-danger" @click="showCancelConfirm = true">
+              ✕ Batalkan Booking Ini
+            </button>
           </div>
 
           <!-- Dispute button -->
@@ -309,12 +337,16 @@
         <p class="modal-sub">Dokumentasikan kondisi fisik barang saat diserahkan ke penyewa.</p>
 
         <div class="form-group">
-          <label class="form-label">URL Foto Bukti Kondisi Fisik</label>
+          <label class="form-label">Foto Bukti Kondisi Fisik (Upload atau URL)</label>
+          <label class="btn btn-outline btn-sm mb-2 upload-label-btn">
+            <span>{{ uploadingPhoto ? 'Mengunggah...' : '📤 Unggah Foto Kondisi' }}</span>
+            <input type="file" accept="image/*" class="hidden-file" @change="e => handlePhotoUpload(e, 'handover')" :disabled="uploadingPhoto" />
+          </label>
           <input
             v-model="handoverPhoto"
-            type="url"
+            type="text"
             class="form-input"
-            placeholder="https://images.unsplash.com/..."
+            placeholder="/uploads/... atau /images/products/..."
             required
           />
         </div>
@@ -345,12 +377,16 @@
         <p class="modal-sub">Dokumentasikan foto kondisi barang setelah selesai Anda gunakan.</p>
 
         <div class="form-group">
-          <label class="form-label">URL Foto Bukti Kondisi Saat Dikembalikan</label>
+          <label class="form-label">Foto Bukti Kondisi Saat Dikembalikan (Upload atau URL)</label>
+          <label class="btn btn-outline btn-sm mb-2 upload-label-btn">
+            <span>{{ uploadingPhoto ? 'Mengunggah...' : '📤 Unggah Foto Pengembalian' }}</span>
+            <input type="file" accept="image/*" class="hidden-file" @change="e => handlePhotoUpload(e, 'return')" :disabled="uploadingPhoto" />
+          </label>
           <input
             v-model="returnPhoto"
-            type="url"
+            type="text"
             class="form-input"
-            placeholder="https://images.unsplash.com/..."
+            placeholder="/uploads/... atau /images/products/..."
             required
           />
         </div>
@@ -432,12 +468,16 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">URL Foto Bukti Pendukung</label>
+          <label class="form-label">Foto Bukti Pendukung (Upload atau URL)</label>
+          <label class="btn btn-outline btn-sm mb-2 upload-label-btn">
+            <span>{{ uploadingPhoto ? 'Mengunggah...' : '📤 Unggah Bukti Foto' }}</span>
+            <input type="file" accept="image/*" class="hidden-file" @change="e => handlePhotoUpload(e, 'dispute')" :disabled="uploadingPhoto" />
+          </label>
           <input
             v-model="disputeEvidence"
-            type="url"
+            type="text"
             class="form-input"
-            placeholder="https://..."
+            placeholder="/uploads/... atau /images/products/..."
           />
         </div>
 
@@ -449,6 +489,17 @@
         </div>
       </div>
     </div>
+
+    <ConfirmModal
+      :show="showCancelConfirm"
+      title="Batalkan Booking?"
+      :message="`Apakah Anda yakin ingin membatalkan transaksi #${booking?.booking_code}?`"
+      confirmText="Ya, Batalkan"
+      :danger="true"
+      :loading="submittingAction"
+      @confirm="handleCancelBooking"
+      @cancel="showCancelConfirm = false"
+    />
   </div>
 </template>
 
@@ -458,6 +509,8 @@ import { useRoute } from 'vue-router';
 import { api } from '../services/api';
 import { useAuthStore } from '../stores/auth';
 import { useToastStore } from '../stores/toast';
+import ConfirmModal from '../components/ConfirmModal.vue';
+import { getAvatarUrl, getDefaultAvatar, getProductImageUrl, handleImgError } from '../utils/media';
 
 const route = useRoute();
 const auth = useAuthStore();
@@ -473,11 +526,13 @@ const showHandoverModal = ref(false);
 const showReturnModal = ref(false);
 const showReviewModal = ref(false);
 const showDisputeModal = ref(false);
+const showCancelConfirm = ref(false);
+const uploadingPhoto = ref(false);
 
 const selectedPaymentMethod = ref('Transfer BCA Virtual Account (Simulasi)');
-const handoverPhoto = ref('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800');
+const handoverPhoto = ref('/images/products/product-placeholder.png');
 const handoverNote = ref('');
-const returnPhoto = ref('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800');
+const returnPhoto = ref('/images/products/product-placeholder.png');
 const returnNote = ref('');
 const reviewRating = ref(5);
 const reviewComment = ref('');
@@ -489,9 +544,15 @@ const isRenter = computed(() => auth.user?.id === booking.value?.renter_id);
 const isAdmin = computed(() => auth.user?.role === 'ADMIN');
 
 const backRoute = computed(() => {
-  if (isOwner.value) return '/dashboard/owner';
-  if (isAdmin.value) return '/admin';
-  return '/dashboard/renter';
+  if (auth.role === 'ADMIN') return '/admin/bookings';
+  if (auth.role === 'OWNER') return '/dashboard/owner/requests';
+  return '/dashboard/renter/bookings';
+});
+
+const backLabel = computed(() => {
+  if (auth.role === 'ADMIN') return 'Manajemen Booking';
+  if (auth.role === 'OWNER') return 'Permintaan Booking';
+  return 'Penyewaan Saya';
 });
 
 const stepperSteps = [
@@ -523,6 +584,48 @@ function formatDate(dateStr) {
     month: 'short',
     year: 'numeric'
   });
+}
+
+function formatDateTime(dateStr) {
+  if (!dateStr) return '';
+  return new Date(dateStr).toLocaleString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+async function handlePhotoUpload(event, target) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  uploadingPhoto.value = true;
+  try {
+    const res = await api.uploads.uploadImage(file);
+    if (target === 'handover') handoverPhoto.value = res.url;
+    if (target === 'return') returnPhoto.value = res.url;
+    if (target === 'dispute') disputeEvidence.value = res.url;
+    toast.success('Foto bukti berhasil diunggah!');
+  } catch (e) {
+    toast.error(e.message || 'Gagal mengunggah foto.');
+  } finally {
+    uploadingPhoto.value = false;
+  }
+}
+
+async function handleCancelBooking() {
+  submittingAction.value = true;
+  try {
+    await api.bookings.updateStatus(booking.value.id, { status: 'cancelled' });
+    toast.success('Booking berhasil dibatalkan.');
+    showCancelConfirm.value = false;
+    await loadBooking();
+  } catch (e) {
+    toast.error(e.message || 'Gagal membatalkan booking.');
+  } finally {
+    submittingAction.value = false;
+  }
 }
 
 function formatStatus(st) {
@@ -725,39 +828,40 @@ onMounted(() => {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #f1f5f3;
-  color: var(--text-muted);
+  background: var(--alabaster);
+  color: var(--muted);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.82rem;
   font-weight: 700;
   margin-bottom: 6px;
-  border: 2px solid var(--border);
+  border: 1px solid var(--line);
   transition: all 0.3s;
 }
 
 .step-node.done .node-circle {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
 }
 
 .step-node.active .node-circle {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: var(--accent);
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--white);
+  border-width: 2px;
 }
 
 .node-label {
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--muted);
   text-align: center;
 }
 
 .step-node.active .node-label {
-  color: var(--primary);
+  color: var(--ink);
   font-weight: 700;
 }
 
@@ -1139,5 +1243,69 @@ onMounted(() => {
   .booking-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.history-card {
+  padding: 24px;
+  margin-top: 24px;
+}
+
+.history-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 12px;
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+}
+
+.history-item {
+  position: relative;
+}
+
+.history-dot {
+  position: absolute;
+  left: -23px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid var(--white);
+}
+
+.history-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.history-date {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.history-note {
+  font-size: 0.86rem;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+
+.history-actor {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.upload-label-btn {
+  cursor: pointer;
+  display: inline-flex;
+  margin-bottom: 8px;
+}
+
+.hidden-file {
+  display: none;
 }
 </style>

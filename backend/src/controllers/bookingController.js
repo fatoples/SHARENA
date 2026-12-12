@@ -131,6 +131,13 @@ async function createBooking(req, res, next) {
       ]
     );
 
+    // Record initial status history
+    await client.query(
+      `INSERT INTO booking_status_history (booking_id, status, changed_by, notes)
+       VALUES ($1, 'pending', $2, $3)`,
+      [booking.id, req.user.id, 'Permintaan booking diajukan oleh penyewa.']
+    );
+
     await client.query('COMMIT');
 
     // Send notifications
@@ -205,7 +212,7 @@ async function getBookings(req, res, next) {
         p.name AS product_name, p.slug AS product_slug, p.location AS product_location,
         COALESCE(
           (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800'
+          '/images/products/product-placeholder.png'
         ) AS product_image,
         u_renter.full_name AS renter_name, u_renter.email AS renter_email, u_renter.phone AS renter_phone,
         u_renter.profile_photo AS renter_photo,
@@ -250,7 +257,7 @@ async function getBookingById(req, res, next) {
         p.location AS product_location, p.rules AS product_rules, p.condition AS product_condition,
         COALESCE(
           (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800'
+          '/images/products/product-placeholder.png'
         ) AS product_image,
         u_renter.id AS renter_id, u_renter.full_name AS renter_name, u_renter.email AS renter_email,
         u_renter.phone AS renter_phone, u_renter.profile_photo AS renter_photo,
@@ -324,6 +331,17 @@ async function getBookingById(req, res, next) {
     );
     booking.agreement = agreementRes.rows[0] || null;
 
+    // Fetch status history
+    const historyRes = await query(
+      `SELECT h.*, u.full_name AS changed_by_name
+       FROM booking_status_history h
+       LEFT JOIN users u ON h.changed_by = u.id
+       WHERE h.booking_id = $1
+       ORDER BY h.created_at ASC, h.id ASC`,
+      [booking.id]
+    );
+    booking.status_history = historyRes.rows;
+
     res.json({
       success: true,
       booking
@@ -380,16 +398,37 @@ async function updateBookingStatus(req, res, next) {
       });
     }
 
-    // Disallow cancelling completed bookings
-    if (booking.status === 'completed' && status === 'cancelled') {
+    // Strict state machine transition rules
+    const ALLOWED_TRANSITIONS = {
+      pending: ['approved', 'awaiting_payment', 'rejected', 'cancelled'],
+      approved: ['awaiting_payment', 'cancelled'],
+      awaiting_payment: ['cancelled'],
+      paid: ['ongoing', 'disputed'],
+      ongoing: ['return_requested', 'disputed'],
+      return_requested: ['completed', 'disputed'],
+      disputed: ['completed', 'cancelled'],
+      rejected: [],
+      completed: [],
+      cancelled: []
+    };
+
+    if (status === 'paid') {
       return res.status(400).json({
         success: false,
-        message: 'Transaksi yang sudah selesai tidak dapat dibatalkan.'
+        message: 'Status pembayaran hanya dapat diperbarui melalui proses pembayaran simulasi.'
+      });
+    }
+
+    const allowedNext = ALLOWED_TRANSITIONS[booking.status] || [];
+    if (!allowedNext.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Transisi status dari '${booking.status}' ke '${status}' tidak diizinkan.`
       });
     }
 
     // Role-specific transition checks
-    if (status === 'approved' && !isOwner && !isAdmin) {
+    if ((status === 'approved' || status === 'awaiting_payment') && !isOwner && !isAdmin) {
       return res.status(403).json({
         success: false,
         message: 'Hanya pemilik barang atau admin yang dapat menyetujui booking.'
@@ -410,6 +449,13 @@ async function updateBookingStatus(req, res, next) {
       });
     }
 
+    if (status === 'return_requested' && !isRenter && !isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: 'Hanya penyewa yang dapat mengajukan pengembalian barang.'
+      });
+    }
+
     if (status === 'completed' && !isOwner && !isAdmin) {
       return res.status(403).json({
         success: false,
@@ -417,7 +463,34 @@ async function updateBookingStatus(req, res, next) {
       });
     }
 
+    if (status === 'cancelled' && booking.status === 'disputed' && !isAdmin) {
+      return res.status(403).json({
+        success: false,
+        message: 'Hanya admin yang dapat membatalkan transaksi dalam sengketa.'
+      });
+    }
+
     await client.query('BEGIN');
+
+    // Re-check date collisions before approving so concurrent pending bookings cannot overlap
+    if (status === 'approved' || status === 'awaiting_payment') {
+      const collisionRes = await client.query(
+        `SELECT id FROM bookings
+         WHERE product_id = $1
+           AND id <> $2
+           AND status IN ('approved', 'awaiting_payment', 'paid', 'ongoing', 'return_requested')
+           AND (start_date <= $3 AND end_date >= $4)
+         FOR UPDATE`,
+        [booking.product_id, booking.id, booking.end_date, booking.start_date]
+      );
+      if (collisionRes.rows.length > 0) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({
+          success: false,
+          message: 'Gagal menyetujui: terdapat booking aktif lain pada rentang tanggal yang sama.'
+        });
+      }
+    }
 
     // Update status
     const updateRes = await client.query(
@@ -426,6 +499,23 @@ async function updateBookingStatus(req, res, next) {
        WHERE id = $2
        RETURNING *`,
       [status, id]
+    );
+
+    const statusNotesMap = {
+      approved: 'Booking disetujui oleh pemilik barang.',
+      awaiting_payment: 'Booking disetujui dan menunggu pembayaran simulasi.',
+      rejected: `Booking ditolak oleh pemilik.${reason ? ' Alasan: ' + reason : ''}`,
+      cancelled: `Booking dibatalkan.${reason ? ' Alasan: ' + reason : ''}`,
+      ongoing: 'Pemilik mengonfirmasi serah terima barang; masa sewa berjalan.',
+      return_requested: 'Penyewa mengajukan pengembalian barang.',
+      completed: 'Pemilik mengonfirmasi pengembalian barang dan transaksi selesai.',
+      disputed: 'Transaksi dialihkan ke status sengketa.'
+    };
+
+    await client.query(
+      `INSERT INTO booking_status_history (booking_id, status, changed_by, notes)
+       VALUES ($1, $2, $3, $4)`,
+      [id, status, req.user.id, statusNotesMap[status] || `Status diubah menjadi ${status}`]
     );
 
     // If ongoing: add before_handover condition report if provided
@@ -527,6 +617,15 @@ async function addConditionReport(req, res, next) {
       });
     }
 
+    const bookingCheck = await query('SELECT renter_id, owner_id FROM bookings WHERE id = $1', [id]);
+    if (bookingCheck.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Booking tidak ditemukan.' });
+    }
+    const bk = bookingCheck.rows[0];
+    if (bk.renter_id !== req.user.id && bk.owner_id !== req.user.id && req.user.role !== 'ADMIN') {
+      return res.status(403).json({ success: false, message: 'Anda tidak berhak mengunggah laporan untuk booking ini.' });
+    }
+
     const reportRes = await query(
       `INSERT INTO product_condition_reports (booking_id, submitted_by, report_type, photo_url, description)
        VALUES ($1, $2, $3, $4, $5)
@@ -557,12 +656,27 @@ async function fileDispute(req, res, next) {
       });
     }
 
+    const bookingCheck = await client.query('SELECT renter_id, owner_id FROM bookings WHERE id = $1', [id]);
+    if (bookingCheck.rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Booking tidak ditemukan.' });
+    }
+    const bk = bookingCheck.rows[0];
+    if (bk.renter_id !== req.user.id && bk.owner_id !== req.user.id && req.user.role !== 'ADMIN') {
+      return res.status(403).json({ success: false, message: 'Anda tidak berhak mengajukan sengketa pada booking ini.' });
+    }
+
     await client.query('BEGIN');
 
     // Update booking status to disputed
     await client.query(
       `UPDATE bookings SET status = 'disputed', updated_at = CURRENT_TIMESTAMP WHERE id = $1`,
       [id]
+    );
+
+    await client.query(
+      `INSERT INTO booking_status_history (booking_id, status, changed_by, notes)
+       VALUES ($1, 'disputed', $2, $3)`,
+      [id, req.user.id, `Pengaduan sengketa diajukan: ${description}`]
     );
 
     // Insert dispute record
@@ -575,13 +689,16 @@ async function fileDispute(req, res, next) {
 
     await client.query('COMMIT');
 
-    // Notify admin
-    await createNotification(
-      1,
-      'Pengaduan Sengketa Baru Masuk',
-      `Pengaduan sengketa baru diajukan pada booking #${id}. Memerlukan moderasi admin.`,
-      `/admin`
-    );
+    // Notify all active admins
+    const adminsRes = await query(`SELECT id FROM users WHERE role = 'ADMIN' AND is_active = true`);
+    for (const adm of adminsRes.rows) {
+      await createNotification(
+        adm.id,
+        'Pengaduan Sengketa Baru Masuk',
+        `Pengaduan sengketa baru diajukan pada booking #${id}. Memerlukan moderasi admin.`,
+        `/booking/${id}`
+      );
+    }
 
     res.status(201).json({
       success: true,

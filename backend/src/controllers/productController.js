@@ -93,7 +93,7 @@ async function getProducts(req, res, next) {
         u.verification_status AS owner_verification,
         COALESCE(
           (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800'
+          '/images/products/product-placeholder.png'
         ) AS primary_image,
         COALESCE(ROUND(AVG(r.rating), 1), 0) AS avg_rating,
         COUNT(r.id)::int AS review_count
@@ -164,6 +164,7 @@ async function getProductById(req, res, next) {
       [product.id]
     );
     product.images = imagesResult.rows;
+    product.primary_image = imagesResult.rows[0]?.image_url || '/images/products/product-placeholder.png';
 
     // Get reviews
     const reviewsResult = await query(
@@ -216,10 +217,19 @@ async function createProduct(req, res, next) {
       images
     } = req.body;
 
-    if (!name || !category_id || !price_per_day || !location) {
+    if (!name || !category_id || price_per_day === undefined || price_per_day === '' || !location) {
       return res.status(400).json({
         success: false,
         message: 'Nama barang, kategori, harga sewa, dan lokasi wajib diisi.'
+      });
+    }
+
+    const parsedPrice = parseFloat(price_per_day);
+    const parsedDeposit = parseFloat(deposit_amount || 0);
+    if (isNaN(parsedPrice) || parsedPrice < 0 || isNaN(parsedDeposit) || parsedDeposit < 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Harga sewa dan deposit harus berupa angka tidak negatif.'
       });
     }
 
@@ -255,7 +265,7 @@ async function createProduct(req, res, next) {
     // Insert images
     const imageList = Array.isArray(images) && images.length > 0
       ? images
-      : ['https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800'];
+      : ['/images/products/product-placeholder.png'];
 
     for (let i = 0; i < imageList.length; i++) {
       await client.query(

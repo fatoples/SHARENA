@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia';
 import { api } from '../services/api';
+import { useFavoritesStore } from './favorites';
+import { useNotificationStore } from './notifications';
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -25,6 +27,12 @@ export const useAuthStore = defineStore('auth', {
         this.user = res.user;
         localStorage.setItem('sharena_token', res.token);
         localStorage.setItem('sharena_user', JSON.stringify(res.user));
+        const favStore = useFavoritesStore();
+        favStore.clearFavorites();
+        favStore.loadFavorites().catch(() => {});
+        const notifStore = useNotificationStore();
+        notifStore.clear();
+        notifStore.fetchAll().catch(() => {});
         return res;
       } finally {
         this.loading = false;
@@ -39,6 +47,12 @@ export const useAuthStore = defineStore('auth', {
         this.user = res.user;
         localStorage.setItem('sharena_token', res.token);
         localStorage.setItem('sharena_user', JSON.stringify(res.user));
+        const favStore = useFavoritesStore();
+        favStore.clearFavorites();
+        favStore.loadFavorites().catch(() => {});
+        const notifStore = useNotificationStore();
+        notifStore.clear();
+        notifStore.fetchAll().catch(() => {});
         return res;
       } finally {
         this.loading = false;
@@ -55,6 +69,10 @@ export const useAuthStore = defineStore('auth', {
         this.token = null;
         localStorage.removeItem('sharena_token');
         localStorage.removeItem('sharena_user');
+        const favStore = useFavoritesStore();
+        favStore.clearFavorites();
+        const notifStore = useNotificationStore();
+        notifStore.clear();
       }
     },
 
@@ -66,7 +84,7 @@ export const useAuthStore = defineStore('auth', {
         localStorage.setItem('sharena_user', JSON.stringify(res.user));
         return res.user;
       } catch (error) {
-        if (error.status === 401) {
+        if (error.status === 401 || error.status === 403) {
           this.logout();
         }
         return null;

@@ -1,5 +1,6 @@
 -- SHARENA PostgreSQL Initial Schema Migration
 DROP TABLE IF EXISTS admin_logs CASCADE;
+DROP TABLE IF EXISTS booking_status_history CASCADE;
 DROP TABLE IF EXISTS rental_agreements CASCADE;
 DROP TABLE IF EXISTS favorites CASCADE;
 DROP TABLE IF EXISTS product_condition_reports CASCADE;
@@ -22,6 +23,7 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     role VARCHAR(50) NOT NULL CHECK (role IN ('RENTER', 'OWNER', 'ADMIN')),
     verification_status VARCHAR(50) DEFAULT 'unverified' CHECK (verification_status IN ('unverified', 'verified', 'pending')),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     profile_photo TEXT,
     bio TEXT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -176,6 +178,16 @@ CREATE TABLE admin_logs (
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Booking Status History Table
+CREATE TABLE booking_status_history (
+    id SERIAL PRIMARY KEY,
+    booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    status VARCHAR(50) NOT NULL,
+    changed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Performance Indexes
 CREATE INDEX idx_products_owner ON products(owner_id);
 CREATE INDEX idx_products_category ON products(category_id);
@@ -192,3 +204,4 @@ CREATE INDEX idx_reviews_product ON reviews(product_id);
 CREATE INDEX idx_reviews_user ON reviews(reviewed_user_id);
 CREATE INDEX idx_notifications_user ON notifications(user_id, is_read);
 CREATE INDEX idx_favorites_user ON favorites(user_id);
+CREATE INDEX idx_booking_history_booking ON booking_status_history(booking_id);

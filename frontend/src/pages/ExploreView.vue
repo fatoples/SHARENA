@@ -1,24 +1,38 @@
 <template>
   <div class="explore-page container">
-    <!-- Breadcrumbs & Header -->
-    <div class="explore-header">
+    <!-- Minimal Editorial Header -->
+    <header class="explore-header">
       <div class="breadcrumb">
-        <router-link to="/">Beranda</router-link> &gt; <span>Jelajahi Barang</span>
+        <router-link to="/">Beranda</router-link>
+        <span>/</span>
+        <span>Jelajahi Barang</span>
       </div>
-      <h1 class="page-title">Jelajahi Barang Rental</h1>
-      <p class="page-subtitle">Temukan ribuan barang berkualitas siap sewa dari pemilik terverifikasi di sekitarmu.</p>
-    </div>
-
-    <!-- Main Layout: Sidebar Filters + Products Grid -->
-    <div class="explore-layout">
-      <!-- SIDEBAR FILTER -->
-      <aside class="filter-sidebar card">
-        <div class="filter-header">
-          <h3 class="filter-title">Filter Pencarian</h3>
-          <button class="reset-btn" @click="resetFilters">Reset</button>
+      <div class="header-row">
+        <div>
+          <h1 class="page-title">Katalog Barang Rental</h1>
+          <p class="page-subtitle">Temukan peralatan terkurasi dari pemilik terverifikasi di sekitarmu.</p>
         </div>
 
-        <!-- Category Filter -->
+        <!-- Mobile Filter Drawer Toggle -->
+        <button
+          type="button"
+          class="btn btn-outline btn-sm mobile-filter-toggle"
+          @click="mobileFiltersOpen = !mobileFiltersOpen"
+        >
+          {{ mobileFiltersOpen ? 'Tutup Filter ✕' : 'Filter Pencarian ☰' }}
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout: Lightweight Sidebar Filters + Studio Product Grid -->
+    <div class="explore-layout">
+      <!-- LIGHTWEIGHT EDITORIAL SIDEBAR (No chunky box) -->
+      <aside :class="['filter-sidebar', { open: mobileFiltersOpen }]">
+        <div class="filter-head">
+          <span class="eyebrow">Filter</span>
+          <button type="button" class="reset-btn" @click="resetFilters">Reset Semua</button>
+        </div>
+
         <div class="filter-group">
           <label class="filter-label">Kategori</label>
           <select v-model="filters.category" class="form-select" @change="applyFilters">
@@ -29,30 +43,27 @@
           </select>
         </div>
 
-        <!-- Social Price Filter Toggle -->
         <div class="filter-group">
           <label class="checkbox-container">
             <input type="checkbox" v-model="filters.social_price" @change="applyFilters" />
-            <span class="checkbox-label">🌱 Hanya Tarif Sosial</span>
+            <span class="checkbox-label">Hanya Tarif Sosial</span>
           </label>
         </div>
 
-        <!-- Location Filter -->
         <div class="filter-group">
           <label class="filter-label">Lokasi / Kota</label>
           <input
             v-model="filters.location"
             type="text"
-            placeholder="Contoh: Jakarta, Bandung..."
+            placeholder="Jakarta, Bandung..."
             class="form-input"
             @keyup.enter="applyFilters"
             @blur="applyFilters"
           />
         </div>
 
-        <!-- Price Range Filter -->
         <div class="filter-group">
-          <label class="filter-label">Harga Sewa / Hari (Rp)</label>
+          <label class="filter-label">Harga / Hari (Rp)</label>
           <div class="price-inputs">
             <input
               v-model="filters.min_price"
@@ -61,7 +72,7 @@
               class="form-input"
               @change="applyFilters"
             />
-            <span class="price-sep">-</span>
+            <span class="price-sep">–</span>
             <input
               v-model="filters.max_price"
               type="number"
@@ -72,7 +83,6 @@
           </div>
         </div>
 
-        <!-- Rating Filter -->
         <div class="filter-group">
           <label class="filter-label">Rating Minimal</label>
           <select v-model="filters.min_rating" class="form-select" @change="applyFilters">
@@ -83,15 +93,17 @@
           </select>
         </div>
 
-        <button class="btn btn-primary w-full" @click="applyFilters">Terapkan Filter</button>
+        <button type="button" class="btn btn-primary w-full" @click="applyFilters">
+          Terapkan Filter
+        </button>
       </aside>
 
-      <!-- MAIN CONTENT -->
+      <!-- MAIN CATALOG COLUMN -->
       <main class="explore-main">
-        <!-- Top Controls: Search Bar & Sort -->
-        <div class="top-controls card">
+        <!-- Hairline Top Search & Sort Bar -->
+        <div class="top-controls">
           <div class="search-bar">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
@@ -102,11 +114,11 @@
               class="search-input-field"
               @keyup.enter="applyFilters"
             />
-            <button class="btn btn-sm btn-primary" @click="applyFilters">Cari</button>
+            <button type="button" class="btn btn-sm btn-primary" @click="applyFilters">Cari</button>
           </div>
 
           <div class="sort-bar">
-            <span class="sort-label">Urutkan:</span>
+            <span class="sort-label">Urutkan</span>
             <select v-model="filters.sort" class="form-select sort-select" @change="applyFilters">
               <option value="newest">Paling Baru</option>
               <option value="price_asc">Harga Terendah</option>
@@ -118,48 +130,42 @@
 
         <!-- Active Filter Tags -->
         <div class="active-tags" v-if="hasActiveFilters">
-          <span class="tags-label">Filter aktif:</span>
           <span v-if="filters.category" class="tag-pill">
             Kategori: {{ filters.category }}
-            <button @click="filters.category = ''; applyFilters()">✕</button>
+            <button type="button" @click="filters.category = ''; applyFilters()">✕</button>
           </span>
           <span v-if="filters.search" class="tag-pill">
             Cari: "{{ filters.search }}"
-            <button @click="filters.search = ''; applyFilters()">✕</button>
+            <button type="button" @click="filters.search = ''; applyFilters()">✕</button>
           </span>
           <span v-if="filters.location" class="tag-pill">
             Lokasi: {{ filters.location }}
-            <button @click="filters.location = ''; applyFilters()">✕</button>
+            <button type="button" @click="filters.location = ''; applyFilters()">✕</button>
           </span>
           <span v-if="filters.social_price" class="tag-pill">
             Tarif Sosial
-            <button @click="filters.social_price = false; applyFilters()">✕</button>
+            <button type="button" @click="filters.social_price = false; applyFilters()">✕</button>
           </span>
           <span v-if="filters.min_price || filters.max_price" class="tag-pill">
-            Harga: {{ filters.min_price || '0' }} - {{ filters.max_price || 'Max' }}
-            <button @click="filters.min_price = ''; filters.max_price = ''; applyFilters()">✕</button>
+            Harga: {{ filters.min_price || '0' }} – {{ filters.max_price || 'Maks' }}
+            <button type="button" @click="filters.min_price = ''; filters.max_price = ''; applyFilters()">✕</button>
           </span>
         </div>
 
-        <!-- Result count -->
         <div class="result-count">
           Menampilkan <strong>{{ products.length }}</strong> dari <strong>{{ pagination.total }}</strong> barang
         </div>
 
-        <!-- Products Loading Skeletons -->
         <div v-if="loading" class="products-grid">
-          <div v-for="i in 6" :key="i" class="card skeleton" style="height: 380px;"></div>
+          <div v-for="i in 6" :key="i" class="skeleton" style="height: 380px;"></div>
         </div>
 
-        <!-- Empty State -->
-        <div v-else-if="products.length === 0" class="empty-state card">
-          <div class="empty-icon">🔍</div>
+        <div v-else-if="products.length === 0" class="empty-editorial">
           <h3>Tidak Ada Barang yang Cocok</h3>
-          <p>Coba gunakan kata kunci pencarian yang berbeda atau reset filter Anda.</p>
-          <button class="btn btn-outline" @click="resetFilters">Reset Seluruh Filter</button>
+          <p>Coba kata kunci pencarian lain atau reset filter Anda.</p>
+          <button type="button" class="btn btn-outline" @click="resetFilters">Reset Seluruh Filter</button>
         </div>
 
-        <!-- Products Grid -->
         <div v-else class="products-grid">
           <ProductCard
             v-for="product in products"
@@ -171,6 +177,7 @@
         <!-- Pagination -->
         <div v-if="pagination.total_pages > 1" class="pagination-container">
           <button
+            type="button"
             class="btn btn-outline btn-sm"
             :disabled="pagination.page <= 1"
             @click="goToPage(pagination.page - 1)"
@@ -183,6 +190,7 @@
           </span>
 
           <button
+            type="button"
             class="btn btn-outline btn-sm"
             :disabled="pagination.page >= pagination.total_pages"
             @click="goToPage(pagination.page + 1)"
@@ -207,6 +215,7 @@ const router = useRouter();
 const categories = ref([]);
 const products = ref([]);
 const loading = ref(true);
+const mobileFiltersOpen = ref(false);
 
 const filters = reactive({
   search: route.query.q || '',
@@ -280,6 +289,7 @@ async function fetchProducts() {
 
 function applyFilters() {
   filters.page = 1;
+  mobileFiltersOpen.value = false;
   updateRoute();
   fetchProducts();
 }
@@ -294,6 +304,7 @@ function resetFilters() {
   filters.min_rating = '';
   filters.sort = 'newest';
   filters.page = 1;
+  mobileFiltersOpen.value = false;
   updateRoute();
   fetchProducts();
 }
@@ -342,70 +353,87 @@ onMounted(async () => {
 
 <style scoped>
 .explore-page {
-  padding-top: 30px;
-  padding-bottom: 60px;
+  padding-top: 36px;
+  padding-bottom: 80px;
 }
 
 .explore-header {
-  margin-bottom: 24px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 36px;
 }
 
 .breadcrumb {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin-bottom: 8px;
+  display: flex;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 12px;
 }
 
 .breadcrumb a {
-  color: var(--primary);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .page-title {
-  font-size: 2rem;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
   font-weight: 800;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .page-subtitle {
-  color: var(--text-muted);
-  font-size: 0.95rem;
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+
+.mobile-filter-toggle {
+  display: none;
 }
 
 .explore-layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 28px;
+  grid-template-columns: 240px 1fr;
+  gap: 48px;
   align-items: start;
 }
 
-/* SIDEBAR */
+/* LIGHTWEIGHT SIDEBAR (NO CARD BOX) */
 .filter-sidebar {
-  padding: 24px 20px;
   position: sticky;
-  top: 92px;
+  top: 96px;
+  padding-right: 16px;
 }
 
-.filter-header {
+.filter-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-.filter-title {
-  font-size: 1.05rem;
-  font-weight: 700;
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--ink);
 }
 
 .reset-btn {
   background: none;
   border: none;
-  color: var(--primary);
-  font-size: 0.82rem;
+  color: var(--muted);
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  text-decoration: underline;
+}
+
+.reset-btn:hover {
+  color: var(--ink);
 }
 
 .filter-group {
@@ -414,23 +442,28 @@ onMounted(async () => {
 
 .filter-label {
   display: block;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--charcoal);
   margin-bottom: 8px;
-  color: var(--text-main);
 }
 
 .checkbox-container {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   cursor: pointer;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .checkbox-label {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  color: #065f46;
+  color: var(--ink);
 }
 
 .price-inputs {
@@ -440,147 +473,161 @@ onMounted(async () => {
 }
 
 .price-sep {
-  color: var(--text-muted);
+  color: var(--muted);
+}
+
+.w-full {
+  width: 100%;
 }
 
 /* TOP CONTROLS */
 .top-controls {
-  padding: 12px 18px;
-  margin-bottom: 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
 }
 
 .search-bar {
+  flex: 1;
+  min-width: 240px;
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1;
-  min-width: 260px;
-  color: var(--text-muted);
 }
 
 .search-input-field {
+  flex: 1;
   border: none;
   outline: none;
-  font-size: 0.95rem;
-  width: 100%;
+  font-size: 0.96rem;
+  color: var(--ink);
+  background: transparent;
 }
 
 .sort-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .sort-label {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  white-space: nowrap;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .sort-select {
-  padding: 6px 12px;
-  font-size: 0.85rem;
   width: auto;
+  min-width: 170px;
+  padding: 8px 12px;
 }
 
-/* ACTIVE TAGS */
 .active-tags {
   display: flex;
-  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 16px;
-  font-size: 0.85rem;
-}
-
-.tags-label {
-  color: var(--text-muted);
 }
 
 .tag-pill {
-  background: var(--accent);
-  color: var(--secondary);
-  padding: 4px 10px;
-  border-radius: 9999px;
-  font-size: 0.78rem;
-  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 4px 10px;
+  background: var(--alabaster);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .tag-pill button {
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--secondary);
-  font-weight: bold;
+  color: var(--muted);
 }
 
 .result-count {
-  font-size: 0.88rem;
-  color: var(--text-muted);
-  margin-bottom: 18px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 24px;
 }
 
-/* PRODUCTS GRID */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 22px;
-  margin-bottom: 36px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px 24px;
 }
 
-/* EMPTY STATE */
-.empty-state {
+.empty-editorial {
+  padding: 64px 20px;
   text-align: center;
-  padding: 60px 20px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
-.empty-icon {
-  font-size: 3rem;
-  margin-bottom: 12px;
-}
-
-.empty-state h3 {
-  font-size: 1.3rem;
+.empty-editorial h3 {
   margin-bottom: 8px;
 }
 
-.empty-state p {
-  color: var(--text-muted);
+.empty-editorial p {
+  color: var(--muted);
   margin-bottom: 20px;
-  max-width: 400px;
-  margin-left: auto;
-  margin-right: auto;
 }
 
-/* PAGINATION */
 .pagination-container {
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   gap: 16px;
-  margin-top: 20px;
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
 }
 
 .page-indicator {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-  font-weight: 500;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+@media (max-width: 1120px) {
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 900px) {
+  .mobile-filter-toggle {
+    display: inline-flex;
+  }
   .explore-layout {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
   .filter-sidebar {
+    display: none;
     position: static;
+    padding: 20px;
+    background: var(--alabaster);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .filter-sidebar.open {
+    display: block;
+  }
+}
+
+@media (max-width: 600px) {
+  .products-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

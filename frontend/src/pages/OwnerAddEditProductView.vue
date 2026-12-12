@@ -1,7 +1,7 @@
 <template>
-  <div class="add-product-page container">
+  <div class="add-product-page">
     <div class="breadcrumb">
-      <router-link to="/dashboard/owner">Dashboard Pemilik</router-link> &gt;
+      <router-link to="/dashboard/owner/products">Produk Saya</router-link> /
       <span>{{ isEdit ? 'Edit Barang Sewaan' : 'Tambah Barang Sewaan Baru' }}</span>
     </div>
 
@@ -134,15 +134,22 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">URL Foto Utama Barang <span class="required">*</span></label>
+            <label class="form-label">Foto Barang (Upload File atau URL) <span class="required">*</span></label>
+            <div class="upload-row">
+              <label class="btn btn-outline btn-sm upload-btn">
+                <span>{{ uploadingImage ? 'Mengunggah...' : '📤 Unggah File Foto' }}</span>
+                <input type="file" accept="image/*" class="hidden-file-input" @change="handleFileUpload" :disabled="uploadingImage" />
+              </label>
+              <span class="upload-or">atau masukkan URL:</span>
+            </div>
             <input
               v-model="form.primary_image"
-              type="url"
+              type="text"
               class="form-input"
-              placeholder="https://images.unsplash.com/..."
+              placeholder="/uploads/... atau /images/products/..."
               required
             />
-            <small class="field-help">Masukkan tautan gambar langsung (Unsplash, Cloudinary, Imgur, dll).</small>
+            <small class="field-help">Unggah foto dari perangkat Anda (maks 5MB) atau masukkan tautan gambar langsung.</small>
           </div>
 
           <div v-if="form.primary_image" class="image-preview-box">
@@ -164,7 +171,7 @@
 
         <!-- Submit Buttons -->
         <div class="form-actions">
-          <router-link to="/dashboard/owner" class="btn btn-outline">Batal</router-link>
+          <router-link to="/dashboard/owner/products" class="btn btn-outline">Batal</router-link>
           <button type="submit" class="btn btn-primary btn-lg" :disabled="submitting">
             <span v-if="submitting">Menyimpan...</span>
             <span v-else>{{ isEdit ? 'Simpan Perubahan' : 'Terbitkan Barang Sewaan' }}</span>
@@ -187,6 +194,7 @@ const toast = useToastStore();
 
 const isEdit = computed(() => !!route.params.id);
 const submitting = ref(false);
+const uploadingImage = ref(false);
 const imageError = ref(false);
 const categories = ref([]);
 
@@ -200,7 +208,7 @@ const form = reactive({
   est_retail_price: '',
   social_price: false,
   location: '',
-  primary_image: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800',
+  primary_image: '/images/products/product-placeholder.png',
   rules: ''
 });
 
@@ -235,6 +243,22 @@ async function loadProductData() {
   }
 }
 
+async function handleFileUpload(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  uploadingImage.value = true;
+  imageError.value = false;
+  try {
+    const res = await api.uploads.uploadImage(file);
+    form.primary_image = res.url;
+    toast.success('Foto barang berhasil diunggah!');
+  } catch (e) {
+    toast.error(e.message || 'Gagal mengunggah foto.');
+  } finally {
+    uploadingImage.value = false;
+  }
+}
+
 async function handleSubmit() {
   submitting.value = true;
   try {
@@ -253,7 +277,7 @@ async function handleSubmit() {
       await api.products.create(payload);
       toast.success('Barang sewaan baru berhasil ditambahkan!');
     }
-    router.push('/dashboard/owner');
+    router.push('/dashboard/owner/products');
   } catch (error) {
     toast.error(error.message || 'Gagal menyimpan barang.');
   } finally {
@@ -341,20 +365,20 @@ onMounted(async () => {
 }
 
 .social-checkbox-card {
-  background: #fefce8;
-  border: 1px solid #fef08a;
-  border-radius: var(--radius-md);
+  background: var(--alabaster);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   padding: 16px;
   margin-top: 14px;
 }
 
 .social-title {
-  color: #854d0e;
+  color: var(--ink);
   font-size: 0.92rem;
 }
 
 .social-desc {
-  color: #713f12;
+  color: var(--muted);
   font-size: 0.82rem;
   margin-top: 4px;
   line-height: 1.4;
@@ -362,6 +386,27 @@ onMounted(async () => {
 
 .image-preview-box {
   margin-bottom: 20px;
+}
+
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.upload-btn {
+  cursor: pointer;
+}
+
+.hidden-file-input {
+  display: none;
+}
+
+.upload-or {
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 .preview-label {

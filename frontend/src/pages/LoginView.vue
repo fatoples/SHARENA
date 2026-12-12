@@ -1,30 +1,22 @@
 <template>
   <div class="auth-page container">
-    <div class="auth-card card">
-      <!-- LEFT ARTWORK / BRANDING -->
+    <div class="auth-split">
+      <!-- LEFT EDITORIAL BRANDING -->
       <div class="auth-banner hide-mobile">
-        <div class="banner-content">
-          <div class="banner-badge">Ekosistem Berbagi</div>
-          <h2 class="banner-title">"Share More, Own Less."</h2>
-          <p class="banner-text">
-            Bergabunglah bersama ribuan orang yang telah merasakan manfaat menyewa daripada membeli. Hemat pengeluaran, peroleh penghasilan pasif, dan dukung kelestarian lingkungan.
-          </p>
+        <span class="eyebrow eyebrow-light">Ekosistem Berbagi</span>
+        <h2 class="banner-title">"Share More, Own Less."</h2>
+        <p class="banner-text">
+          Masuk untuk mengelola penyewaan barang, memantau transaksi, dan berpartisipasi dalam ekonomi berbagi bersama SHARENA.
+        </p>
 
-          <div class="banner-features">
-            <div class="feat-item">
-              <span>🛡️</span>
-              <div>
-                <strong>Simulasi Deposit Transparan</strong>
-                <p>Jaminan keamanan bagi pemilik dan penyewa.</p>
-              </div>
-            </div>
-            <div class="feat-item">
-              <span>🤝</span>
-              <div>
-                <strong>Komunitas Terverifikasi</strong>
-                <p>Identitas akun tervalidasi untuk transaksi aman.</p>
-              </div>
-            </div>
+        <div class="banner-points">
+          <div class="point-item">
+            <strong>Simulasi Deposit Transparan</strong>
+            <p>Jaminan keamanan dicatat di sistem bagi pemilik dan penyewa.</p>
+          </div>
+          <div class="point-item">
+            <strong>Komunitas Terverifikasi</strong>
+            <p>Hak akses berbasis peran dan bukti foto kondisi transaksi.</p>
           </div>
         </div>
       </div>
@@ -32,42 +24,39 @@
       <!-- RIGHT FORM -->
       <div class="auth-form-side">
         <div class="form-header">
+          <span class="eyebrow">Akses Akun</span>
           <h1 class="auth-title">Masuk ke SHARENA</h1>
-          <p class="auth-subtitle">Kelola rental barang, pantau booking, dan mulai berbagi.</p>
+          <p class="auth-subtitle">Gunakan email dan password akun Anda atau pilih akun demo.</p>
         </div>
 
         <!-- DEMO ACCOUNTS QUICK BUTTONS -->
         <div class="demo-box">
-          <div class="demo-label">⚡ Akses Cepat Akun Demo (Uji Coba Penguji):</div>
+          <div class="demo-label">Akses Cepat Akun Demo:</div>
           <div class="demo-buttons">
             <button
               type="button"
-              class="btn-demo demo-renter"
+              class="btn btn-outline btn-sm"
               @click="fillDemo('renter@sharena.test', 'Renter123!')"
-              title="Masuk sebagai Penyewa"
             >
-              🎓 Penyewa
+              Penyewa
             </button>
             <button
               type="button"
-              class="btn-demo demo-owner"
+              class="btn btn-outline btn-sm"
               @click="fillDemo('owner@sharena.test', 'Owner123!')"
-              title="Masuk sebagai Pemilik Barang"
             >
-              💼 Pemilik
+              Pemilik
             </button>
             <button
               type="button"
-              class="btn-demo demo-admin"
+              class="btn btn-outline btn-sm"
               @click="fillDemo('admin@sharena.test', 'Admin123!')"
-              title="Masuk sebagai Administrator"
             >
-              🛡️ Admin
+              Admin
             </button>
           </div>
         </div>
 
-        <!-- LOGIN FORM -->
         <form @submit.prevent="handleLogin" class="auth-form">
           <div class="form-group">
             <label class="form-label">Email</label>
@@ -84,7 +73,7 @@
           <div class="form-group">
             <div class="label-row">
               <label class="form-label">Password</label>
-              <a href="#" class="forgot-link" @click.prevent="toast.info('Gunakan password demo yang tersedia di atas.')">Lupa password?</a>
+              <a href="#" class="forgot-link" @click.prevent="toast.info('Gunakan tombol akses cepat akun demo di atas.')">Lupa password?</a>
             </div>
             <input
               v-model="form.password"
@@ -132,7 +121,7 @@ const form = reactive({
 function fillDemo(email, pass) {
   form.email = email;
   form.password = pass;
-  toast.info(`Akun demo ${email} diisi. Silakan klik tombol Masuk.`);
+  toast.info(`Akun demo ${email} diisi. Silakan klik Masuk.`);
 }
 
 async function handleLogin() {
@@ -141,7 +130,6 @@ async function handleLogin() {
     const res = await auth.login(form.email, form.password);
     toast.success(`Selamat datang kembali, ${res.user.full_name}!`);
 
-    // Redirect
     const redirectUrl = route.query.redirect;
     if (redirectUrl) {
       router.push(redirectUrl);
@@ -162,84 +150,71 @@ async function handleLogin() {
 
 <style scoped>
 .auth-page {
-  padding: 50px 20px 80px;
+  padding: 56px 20px 88px;
   display: flex;
   justify-content: center;
 }
 
-.auth-card {
+.auth-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  max-width: 940px;
+  max-width: 960px;
   width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: var(--shadow-xl);
-  border-radius: var(--radius-xl);
+  background: var(--white);
 }
 
-/* LEFT BANNER */
 .auth-banner {
-  background: linear-gradient(135deg, #105C46 0%, #15966B 100%);
-  color: #ffffff;
-  padding: 50px 40px;
+  background: var(--ink);
+  color: var(--white);
+  padding: 52px 44px;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-.banner-badge {
-  display: inline-block;
-  align-self: flex-start;
-  padding: 4px 12px;
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
-  border-radius: 9999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  margin-bottom: 20px;
+.eyebrow-light {
+  color: #A3A3A3;
+  margin-bottom: 14px;
 }
 
 .banner-title {
-  color: #ffffff;
+  color: var(--white);
   font-size: 2.1rem;
   font-weight: 800;
   margin-bottom: 16px;
-  line-height: 1.25;
 }
 
 .banner-text {
-  font-size: 0.95rem;
-  color: #E6F5EE;
-  line-height: 1.6;
+  font-size: 0.94rem;
+  color: #D4D4D4;
+  line-height: 1.65;
   margin-bottom: 36px;
 }
 
-.banner-features {
+.banner-points {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
+  border-top: 1px solid var(--charcoal);
+  padding-top: 24px;
 }
 
-.feat-item {
-  display: flex;
-  gap: 12px;
-  font-size: 0.85rem;
-}
-
-.feat-item strong {
+.point-item strong {
   display: block;
-  color: #ffffff;
+  font-size: 0.92rem;
+  margin-bottom: 4px;
 }
 
-.feat-item p {
-  color: #D1FAE5;
-  font-size: 0.8rem;
+.point-item p {
+  font-size: 0.82rem;
+  color: #A3A3A3;
 }
 
-/* RIGHT FORM */
 .auth-form-side {
-  padding: 50px 44px;
-  background: #ffffff;
+  padding: 48px 44px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -250,64 +225,36 @@ async function handleLogin() {
 }
 
 .auth-title {
-  font-size: 1.8rem;
-  font-weight: 800;
-  margin-bottom: 6px;
+  font-size: 1.75rem;
+  margin: 8px 0 6px;
 }
 
 .auth-subtitle {
-  color: var(--text-muted);
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+  color: var(--muted);
 }
 
 .demo-box {
-  background: #f8faf9;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  background: var(--alabaster);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
   margin-bottom: 24px;
 }
 
 .demo-label {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
   margin-bottom: 8px;
 }
 
 .demo-buttons {
   display: flex;
   gap: 8px;
-}
-
-.btn-demo {
-  flex: 1;
-  padding: 6px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  font-size: 0.78rem;
-  font-weight: 700;
-  background: #ffffff;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.demo-renter:hover {
-  background: #EFF6FF;
-  border-color: #3B82F6;
-  color: #1D4ED8;
-}
-
-.demo-owner:hover {
-  background: #ECFDF5;
-  border-color: #10B981;
-  color: #047857;
-}
-
-.demo-admin:hover {
-  background: #FEF3C7;
-  border-color: #F59E0B;
-  color: #B45309;
+  flex-wrap: wrap;
 }
 
 .label-row {
@@ -317,31 +264,35 @@ async function handleLogin() {
 }
 
 .forgot-link {
-  font-size: 0.8rem;
-  color: var(--primary);
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-decoration: underline;
+  margin-bottom: 8px;
 }
 
-.auth-form {
-  margin-bottom: 24px;
+.w-full {
+  width: 100%;
 }
 
 .auth-footer {
+  margin-top: 24px;
   text-align: center;
-  font-size: 0.88rem;
-  color: var(--text-muted);
+  font-size: 0.86rem;
+  color: var(--muted);
 }
 
 .register-link {
-  color: var(--primary);
+  color: var(--ink);
   font-weight: 700;
+  text-decoration: underline;
 }
 
 @media (max-width: 768px) {
-  .auth-card {
+  .auth-split {
     grid-template-columns: 1fr;
   }
   .auth-form-side {
-    padding: 36px 24px;
+    padding: 32px 24px;
   }
 }
 </style>

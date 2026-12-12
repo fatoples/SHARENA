@@ -52,7 +52,9 @@ export const api = {
   // Users
   users: {
     getProfile: () => request('/users/profile'),
-    updateProfile: (body) => request('/users/profile', { method: 'PUT', body })
+    updateProfile: (body) => request('/users/profile', { method: 'PUT', body }),
+    changePassword: (body) => request('/users/password', { method: 'PUT', body }),
+    getPublicProfile: (id) => request(`/users/${id}/public`)
   },
 
   // Categories
@@ -100,7 +102,31 @@ export const api = {
 
   // Reviews
   reviews: {
-    create: (body) => request('/reviews', { method: 'POST', body })
+    create: (body) => request('/reviews', { method: 'POST', body }),
+    getMy: () => request('/reviews/my')
+  },
+
+  // Uploads
+  uploads: {
+    uploadImage: async (file) => {
+      const token = localStorage.getItem('sharena_token');
+      const formData = new FormData();
+      formData.append('image', file);
+      const headers = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const response = await fetch(`${BASE_URL}/uploads`, {
+        method: 'POST',
+        headers,
+        body: formData
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(data.message || 'Gagal mengunggah gambar.');
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
   },
 
   // Favorites
@@ -128,7 +154,8 @@ export const api = {
       });
       return request(`/owner/bookings?${q.toString()}`);
     },
-    getRevenue: () => request('/owner/revenue')
+    getRevenue: () => request('/owner/revenue'),
+    getReviews: () => request('/owner/reviews')
   },
 
   // Admin
@@ -158,7 +185,35 @@ export const api = {
       return request(`/admin/bookings?${q.toString()}`);
     },
     getDisputes: () => request('/admin/disputes'),
-    resolveDispute: (id, body) => request(`/admin/disputes/${id}`, { method: 'PATCH', body })
+    resolveDispute: (id, body) => request(`/admin/disputes/${id}`, { method: 'PATCH', body }),
+    getCategories: () => request('/admin/categories'),
+    createCategory: (body) => request('/admin/categories', { method: 'POST', body }),
+    updateCategory: (id, body) => request(`/admin/categories/${id}`, { method: 'PUT', body }),
+    deleteCategory: (id) => request(`/admin/categories/${id}`, { method: 'DELETE' }),
+    getReviews: () => request('/admin/reviews'),
+    deleteReview: (id) => request(`/admin/reviews/${id}`, { method: 'DELETE' }),
+    getLogs: () => request('/admin/logs'),
+    getAnalytics: (params = {}) => {
+      const q = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') q.append(k, v);
+      });
+      return request(`/admin/analytics?${q.toString()}`);
+    },
+    exportAnalytics: async (params = {}) => {
+      const q = new URLSearchParams();
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') q.append(k, v);
+      });
+      const token = localStorage.getItem('sharena_token');
+      const headers = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const response = await fetch(`${BASE_URL}/admin/analytics/export?${q.toString()}`, { headers });
+      if (!response.ok) {
+        throw new Error(`Gagal mengekspor laporan (${response.status})`);
+      }
+      return response.blob();
+    }
   },
 
   // Impact

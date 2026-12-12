@@ -10,7 +10,7 @@ async function seedDatabase() {
 
     // Clean existing data
     await client.query(`
-      TRUNCATE TABLE admin_logs, rental_agreements, favorites, product_condition_reports,
+      TRUNCATE TABLE admin_logs, booking_status_history, rental_agreements, favorites, product_condition_reports,
       disputes, notifications, reviews, payments, bookings, product_images,
       products, categories, users RESTART IDENTITY CASCADE
     `);
@@ -25,19 +25,19 @@ async function seedDatabase() {
     // 2. Insert Users
     const usersData = [
       // Admin
-      ['Admin Utama SHARENA', 'admin@sharena.test', '081234567890', adminPasswordHash, 'ADMIN', 'verified', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150', 'Administrator Sistem SHARENA.'],
+      ['Admin Utama SHARENA', 'admin@sharena.test', '081234567890', adminPasswordHash, 'ADMIN', 'verified', '/images/avatars/admin-utama.jpg', 'Administrator Sistem SHARENA.'],
       // Owners
-      ['Reza Pratama (Camera & Gear)', 'owner@sharena.test', '081211223344', ownerPasswordHash, 'OWNER', 'verified', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', 'Kolektor fotografi dan videografi profesional di Jakarta Selatan. Senang berbagi peralatan berkualitas.'],
-      ['Budi Santoso Outdoor', 'budi.outdoor@sharena.test', '081222334455', ownerPasswordHash, 'OWNER', 'verified', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150', 'Pecinta alam dan pendaki gunung di Bandung. Menyewakan gear camping terawat dan bersih.'],
-      ['Citra Lestari Audio & Party', 'citra.event@sharena.test', '081233445566', ownerPasswordHash, 'OWNER', 'verified', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', 'Penyedia perlengkapan event, lighting, dan sound system ramah kantong di Yogyakarta.'],
-      ['Dimas Saputra Tech', 'dimas.tech@sharena.test', '081244556677', ownerPasswordHash, 'OWNER', 'verified', 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150', 'Spesialis rental gadget, proyektor, dan konsol game di Surabaya.'],
-      ['Eka Prasetya Tools', 'eka.tools@sharena.test', '081255667788', ownerPasswordHash, 'OWNER', 'verified', 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150', 'Penyedia alat perkakas, perbaikan rumah, dan pembersih higienis di Depok.'],
+      ['Reza Pratama (Camera & Gear)', 'owner@sharena.test', '081211223344', ownerPasswordHash, 'OWNER', 'verified', '/images/avatars/owner-reza.jpg', 'Kolektor fotografi dan videografi profesional di Jakarta Selatan. Senang berbagi peralatan berkualitas.'],
+      ['Budi Santoso Outdoor', 'budi.outdoor@sharena.test', '081222334455', ownerPasswordHash, 'OWNER', 'verified', '/images/avatars/owner-budi.jpg', 'Pecinta alam dan pendaki gunung di Bandung. Menyewakan gear camping terawat dan bersih.'],
+      ['Citra Lestari Audio & Party', 'citra.event@sharena.test', '081233445566', ownerPasswordHash, 'OWNER', 'verified', '/images/avatars/owner-citra.jpg', 'Penyedia perlengkapan event, lighting, dan sound system ramah kantong di Yogyakarta.'],
+      ['Dimas Saputra Tech', 'dimas.tech@sharena.test', '081244556677', ownerPasswordHash, 'OWNER', 'verified', '/images/avatars/owner-dimas.jpg', 'Spesialis rental gadget, proyektor, dan konsol game di Surabaya.'],
+      ['Eka Prasetya Tools', 'eka.tools@sharena.test', '081255667788', ownerPasswordHash, 'OWNER', 'verified', '/images/avatars/owner-eka.jpg', 'Penyedia alat perkakas, perbaikan rumah, dan pembersih higienis di Depok.'],
       // Renters
-      ['Rian Hidayat (Penyewa Utama)', 'renter@sharena.test', '081399887766', renterPasswordHash, 'RENTER', 'verified', 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150', 'Mahasiswa tingkat akhir yang hobi fotografi dan hiking.'],
-      ['Nadia Putri', 'nadia.putri@sharena.test', '081388776655', renterPasswordHash, 'RENTER', 'verified', 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150', 'Event organizer freelance yang sering membutuhkan peralatan event tambahan.'],
-      ['Agus Wicaksono', 'agus.wicaksono@sharena.test', '081377665544', renterPasswordHash, 'RENTER', 'verified', 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=150', 'Content creator pemula yang bereksperimen dengan berbagai kamera.'],
-      ['Siti Rahmawati', 'siti.rahma@sharena.test', '081366554433', renterPasswordHash, 'RENTER', 'unverified', 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150', 'Ibu rumah tangga yang sesekali butuh alat pembersih sofa & karpet.'],
-      ['Faris Maulana', 'faris.maulana@sharena.test', '081355443322', renterPasswordHash, 'RENTER', 'verified', 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150', 'Pecinta olahraga bersepeda dan marathon akhir pekan.']
+      ['Rian Hidayat (Penyewa Utama)', 'renter@sharena.test', '081399887766', renterPasswordHash, 'RENTER', 'verified', '/images/avatars/renter-rian.jpg', 'Mahasiswa tingkat akhir yang hobi fotografi dan hiking.'],
+      ['Nadia Putri', 'nadia.putri@sharena.test', '081388776655', renterPasswordHash, 'RENTER', 'verified', '/images/avatars/renter-nadia.jpg', 'Event organizer freelance yang sering membutuhkan peralatan event tambahan.'],
+      ['Agus Wicaksono', 'agus.wicaksono@sharena.test', '081377665544', renterPasswordHash, 'RENTER', 'verified', '/images/avatars/renter-agus.jpg', 'Content creator pemula yang bereksperimen dengan berbagai kamera.'],
+      ['Siti Rahmawati', 'siti.rahma@sharena.test', '081366554433', renterPasswordHash, 'RENTER', 'unverified', '/images/avatars/renter-siti.jpg', 'Ibu rumah tangga yang sesekali butuh alat pembersih sofa & karpet.'],
+      ['Faris Maulana', 'faris.maulana@sharena.test', '081355443322', renterPasswordHash, 'RENTER', 'verified', '/images/avatars/renter-faris.jpg', 'Pecinta olahraga bersepeda dan marathon akhir pekan.']
     ];
 
     const insertedUsers = [];
@@ -95,8 +95,8 @@ async function seedDatabase() {
         est_retail_price: 24000000,
         rules: 'Wajib membawa KTP asli saat serah terima. Hindari penggunaan di air atau debu pekat tanpa pelindung. Pengembalian telat dikenakan denda Rp 50.000/jam.',
         images: [
-          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800',
-          'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=800'
+          '/images/products/sony-alpha-a7-iii-kit-1.jpg',
+          '/images/products/sony-alpha-a7-iii-kit-2.jpg'
         ]
       },
       {
@@ -114,7 +114,7 @@ async function seedDatabase() {
         est_retail_price: 11000000,
         rules: 'Kalibrasi wajib dilakukan dengan benar sebelum motor dinyalakan. Jangan dipaksakan beban melebihi spesifikasi.',
         images: [
-          'https://images.unsplash.com/photo-1589872307379-0ffdf9829123?w=800'
+          '/images/products/dji-rs-3-pro-gimbal.jpg'
         ]
       },
       {
@@ -132,7 +132,7 @@ async function seedDatabase() {
         est_retail_price: 13500000,
         rules: 'Penyewa wajib memahami dasar menerbangkan drone. Dilarang menerbangkan di area terlarang/bandara (No Fly Zone). Kerusakan fisik baling-baling ditanggung penyewa.',
         images: [
-          'https://images.unsplash.com/photo-1527977966376-1c8408f9f108?w=800'
+          '/images/products/dji-mini-3-pro-drone-combo.jpg'
         ]
       },
       {
@@ -150,7 +150,7 @@ async function seedDatabase() {
         est_retail_price: 12000000,
         rules: 'Tarif khusus pelajar/mahasiswa. Mohon perlihatkan Kartu Tanda Mahasiswa (KTM) aktif. Rawat dengan baik.',
         images: [
-          'https://images.unsplash.com/photo-1512790182412-b19e6d62bc39?w=800'
+          '/images/products/canon-eos-80d-kit-social.jpg'
         ]
       },
       {
@@ -168,7 +168,7 @@ async function seedDatabase() {
         est_retail_price: 1800000,
         rules: 'Dilarang merokok di dalam tenda. Pastikan tenda dikembalikan dalam keadaan kering dan bersih dari tanah basah.',
         images: [
-          'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800'
+          '/images/products/tenda-eiger-guardian-4p.jpg'
         ]
       },
       {
@@ -186,7 +186,7 @@ async function seedDatabase() {
         est_retail_price: 3800000,
         rules: 'Dilarang memasukkan benda tajam tanpa pelindung. Kembalikan bersih dari sisa makanan atau sampah pendakian.',
         images: [
-          'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=800'
+          '/images/products/tas-carrier-osprey-atmos-65l.jpg'
         ]
       },
       {
@@ -204,7 +204,7 @@ async function seedDatabase() {
         est_retail_price: 450000,
         rules: 'Cuci bersih sebelum dikembalikan. Tabung gas portable dapat dibeli terpisah atau bawa sendiri.',
         images: [
-          'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?w=800'
+          '/images/products/paket-cooking-set-camping.jpg'
         ]
       },
       {
@@ -222,7 +222,7 @@ async function seedDatabase() {
         est_retail_price: 1250000,
         rules: 'Gunakan sleeping bag liner saat tidur. Dilarang mencuci sendiri dengan deterjen biasa.',
         images: [
-          'https://images.unsplash.com/photo-1510312305653-8ed496efae75?w=800'
+          '/images/products/sleeping-bag-naturehike-cwm400.jpg'
         ]
       },
       {
@@ -240,7 +240,7 @@ async function seedDatabase() {
         est_retail_price: 9500000,
         rules: 'Gunakan di tempat teduh terhindar dari air hujan langsung. Charger dan kabel daya disertakan.',
         images: [
-          'https://images.unsplash.com/photo-1545454675-3531b543be5d?w=800'
+          '/images/products/jbl-eon-one-compact.jpg'
         ]
       },
       {
@@ -258,7 +258,7 @@ async function seedDatabase() {
         est_retail_price: 7800000,
         rules: 'Baterai AA baru disediakan 2 pasang. Jangan sampai mikrofon terjatuh atau terbentur lantai.',
         images: [
-          'https://images.unsplash.com/photo-1520523839898-50712825e3a7?w=800'
+          '/images/products/shure-blx288-dual-mic.png'
         ]
       },
       {
@@ -276,7 +276,7 @@ async function seedDatabase() {
         est_retail_price: 5900000,
         rules: 'Kabel charger USB-C disertakan. Kembalikan tabung dalam hard case pelindung.',
         images: [
-          'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=800'
+          '/images/products/godox-tl60-rgb-tube-light-kit.jpg'
         ]
       },
       {
@@ -294,7 +294,7 @@ async function seedDatabase() {
         est_retail_price: 5200000,
         rules: 'Biarkan kipas pendingin berhenti berputar sebelum mencabut stop kontak. Hindari goncangan saat proyektor masih panas.',
         images: [
-          'https://images.unsplash.com/photo-1461151304267-38535e780c79?w=800'
+          '/images/products/proyektor-epson-eb-e500.jpg'
         ]
       },
       {
@@ -312,7 +312,7 @@ async function seedDatabase() {
         est_retail_price: 8900000,
         rules: 'Dilarang membongkar unit atau merubah akun PlayStation Network yang telah disetel. Kabel HDMI 2.1 dan kabel power wajib disertakan lengkap.',
         images: [
-          'https://images.unsplash.com/photo-1606813907291-d86efa9b94db?w=800'
+          '/images/products/sony-playstation-5-disc-edition.jpg'
         ]
       },
       {
@@ -330,7 +330,7 @@ async function seedDatabase() {
         est_retail_price: 15500000,
         rules: 'Pastikan logout akun iCloud pribadi sebelum masa sewa berakhir. Gunakan casing lipat pelindung saat bepergian.',
         images: [
-          'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=800'
+          '/images/products/ipad-pro-11-m2-apple-pencil.jpg'
         ]
       },
       {
@@ -348,7 +348,7 @@ async function seedDatabase() {
         est_retail_price: 1950000,
         rules: 'Pastikan pasokan air bersih dan mengalir sebelum menyalakan mesin. Dilarang menyalakan mesin dalam kondisi kering tanpa air.',
         images: [
-          'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800'
+          '/images/products/karcher-k2-pressure-washer.jpg'
         ]
       },
       {
@@ -366,7 +366,7 @@ async function seedDatabase() {
         est_retail_price: 1600000,
         rules: 'Kosongkan dan bilas tangki air kotor setelah pemakaian. Jangan menggunakan pemutih pakaian berkonsentrasi tinggi.',
         images: [
-          'https://images.unsplash.com/photo-1558317374-067fb5f30001?w=800'
+          '/images/products/deerma-by200-carpet-cleaner.jpg'
         ]
       },
       {
@@ -384,7 +384,7 @@ async function seedDatabase() {
         est_retail_price: 1400000,
         rules: 'Pastikan setiap anak tangga terkunci sempurna sebelum dinaiki. Gunakan helm dan sepatu kerja yang tidak licin.',
         images: [
-          'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?w=800'
+          '/images/products/tangga-teleskopik-4-4m.jpg'
         ]
       },
       {
@@ -402,7 +402,7 @@ async function seedDatabase() {
         est_retail_price: 35000000,
         rules: 'Gunakan kunci gembok U-lock yang kami sertakan saat parkir di tempat umum. Selalu kenakan helm pelindung kepala.',
         images: [
-          'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=800'
+          '/images/products/brompton-m6l-racing-green.jpg'
         ]
       },
       {
@@ -420,7 +420,7 @@ async function seedDatabase() {
         est_retail_price: 2600000,
         rules: 'Hanya untuk pemakaian di lapangan badminton berkarpet atau parket kayu. Dilarang memukulkan raket ke lantai semen/tiang net.',
         images: [
-          'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=800'
+          '/images/products/yonex-astrox-88d-pro.jpg'
         ]
       },
       {
@@ -438,7 +438,7 @@ async function seedDatabase() {
         est_retail_price: 5400000,
         rules: 'Jangan menggunakan nib yang sudah tergores tajam. Simpan pena selalu di pen stand saat istirahat.',
         images: [
-          'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800'
+          '/images/products/wacom-intuos-pro-medium.jpg'
         ]
       },
       {
@@ -456,7 +456,7 @@ async function seedDatabase() {
         est_retail_price: 1850000,
         rules: 'Gunakan mata bor sesuai jenis material. Bersihkan debu pengeboran dari ventilasi mesin setelah selesai digunakan.',
         images: [
-          'https://images.unsplash.com/photo-1504148455328-c376907d081c?w=800'
+          '/images/products/bosch-cordless-drill-gsb185.jpg'
         ]
       }
     ];
@@ -698,7 +698,7 @@ async function seedDatabase() {
             bookingId,
             b.owner_id,
             'before_handover',
-            'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400',
+            '/images/products/sony-alpha-a7-iii-kit-1.jpg',
             'Kondisi fisik barang mulus tidak ada cacat sebelum diserahkan ke penyewa.'
           ]
         );
@@ -713,10 +713,60 @@ async function seedDatabase() {
             bookingId,
             b.renter_id,
             'Kabel HDMI bawaan proyektor tidak dapat memproyeksikan sinyal video saat dihubungkan ke laptop.',
-            'https://images.unsplash.com/photo-1461151304267-38535e780c79?w=400',
+            '/images/products/proyektor-epson-eb-e500.jpg',
             'under_review',
             'Admin sedang memverifikasi laporan dengan pemilik barang.'
           ]
+        );
+      }
+
+      // Booking status history timeline
+      const statusPaths = {
+        pending: [{ s: 'pending', by: b.renter_id, note: 'Booking diajukan oleh penyewa.' }],
+        awaiting_payment: [
+          { s: 'pending', by: b.renter_id, note: 'Booking diajukan oleh penyewa.' },
+          { s: 'awaiting_payment', by: b.owner_id, note: 'Pemilik menyetujui booking dan menunggu pembayaran.' }
+        ],
+        paid: [
+          { s: 'pending', by: b.renter_id, note: 'Booking diajukan oleh penyewa.' },
+          { s: 'approved', by: b.owner_id, note: 'Pemilik menyetujui booking.' },
+          { s: 'paid', by: b.renter_id, note: 'Pembayaran simulasi diselesaikan oleh penyewa.' }
+        ],
+        ongoing: [
+          { s: 'pending', by: b.renter_id, note: 'Booking diajukan oleh penyewa.' },
+          { s: 'approved', by: b.owner_id, note: 'Pemilik menyetujui booking.' },
+          { s: 'paid', by: b.renter_id, note: 'Pembayaran simulasi diselesaikan oleh penyewa.' },
+          { s: 'ongoing', by: b.owner_id, note: 'Barang diserahkan ke penyewa dan masa sewa dimulai.' }
+        ],
+        return_requested: [
+          { s: 'pending', by: b.renter_id, note: 'Booking diajukan oleh penyewa.' },
+          { s: 'approved', by: b.owner_id, note: 'Pemilik menyetujui booking.' },
+          { s: 'paid', by: b.renter_id, note: 'Pembayaran simulasi diselesaikan oleh penyewa.' },
+          { s: 'ongoing', by: b.owner_id, note: 'Barang diserahkan ke penyewa.' },
+          { s: 'return_requested', by: b.renter_id, note: 'Penyewa mengajukan pengembalian barang.' }
+        ],
+        completed: [
+          { s: 'pending', by: b.renter_id, note: 'Booking diajukan oleh penyewa.' },
+          { s: 'approved', by: b.owner_id, note: 'Pemilik menyetujui booking.' },
+          { s: 'paid', by: b.renter_id, note: 'Pembayaran simulasi diselesaikan oleh penyewa.' },
+          { s: 'ongoing', by: b.owner_id, note: 'Barang diserahkan ke penyewa.' },
+          { s: 'return_requested', by: b.renter_id, note: 'Penyewa mengajukan pengembalian barang.' },
+          { s: 'completed', by: b.owner_id, note: 'Pemilik mengonfirmasi pengembalian. Deposit dikembalikan (simulasi).' }
+        ],
+        disputed: [
+          { s: 'pending', by: b.renter_id, note: 'Booking diajukan oleh penyewa.' },
+          { s: 'approved', by: b.owner_id, note: 'Pemilik menyetujui booking.' },
+          { s: 'paid', by: b.renter_id, note: 'Pembayaran simulasi diselesaikan.' },
+          { s: 'ongoing', by: b.owner_id, note: 'Barang diserahkan ke penyewa.' },
+          { s: 'disputed', by: b.renter_id, note: 'Kendala dilaporkan untuk ditengahi oleh Admin.' }
+        ]
+      };
+      const pathEntries = statusPaths[b.status] || [{ s: b.status, by: b.renter_id, note: 'Status awal booking.' }];
+      for (const entry of pathEntries) {
+        await client.query(
+          `INSERT INTO booking_status_history (booking_id, status, changed_by, notes)
+           VALUES ($1, $2, $3, $4)`,
+          [bookingId, entry.s, entry.by, entry.note]
         );
       }
     }

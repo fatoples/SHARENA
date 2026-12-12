@@ -9,10 +9,10 @@ async function register(req, res, next) {
     const { full_name, email, phone, password, confirm_password, role } = req.body;
 
     // Validations
-    if (!full_name || !email || !password) {
+    if (!full_name || !email || !phone || !password) {
       return res.status(400).json({
         success: false,
-        message: 'Nama lengkap, email, dan password wajib diisi.'
+        message: 'Nama lengkap, email, nomor HP, dan password wajib diisi.'
       });
     }
 
@@ -53,17 +53,24 @@ async function register(req, res, next) {
     const saltRounds = 10;
     const password_hash = await bcrypt.hash(password, saltRounds);
 
+    const defaultAvatar =
+      assignedRole === 'ADMIN'
+        ? '/images/avatars/admin-default.png'
+        : assignedRole === 'OWNER'
+        ? '/images/avatars/owner-default.png'
+        : '/images/avatars/renter-default.png';
+
     const newUserRes = await query(
-      `INSERT INTO users (full_name, email, phone, password_hash, role, verification_status, profile_photo)
-       VALUES ($1, $2, $3, $4, $5, 'verified', $6)
-       RETURNING id, full_name, email, phone, role, verification_status, profile_photo, created_at`,
+      `INSERT INTO users (full_name, email, phone, password_hash, role, verification_status, is_active, profile_photo)
+       VALUES ($1, $2, $3, $4, $5, 'verified', true, $6)
+       RETURNING id, full_name, email, phone, role, verification_status, is_active, profile_photo, created_at`,
       [
         full_name.trim(),
         email.toLowerCase().trim(),
-        phone || null,
+        phone.trim(),
         password_hash,
         assignedRole,
-        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'
+        defaultAvatar
       ]
     );
 
@@ -106,7 +113,7 @@ async function login(req, res, next) {
     }
 
     const userRes = await query(
-      `SELECT id, full_name, email, phone, password_hash, role, verification_status, profile_photo, bio
+      `SELECT id, full_name, email, phone, password_hash, role, verification_status, is_active, profile_photo, bio
        FROM users WHERE email = $1`,
       [email.toLowerCase().trim()]
     );
@@ -119,6 +126,12 @@ async function login(req, res, next) {
     }
 
     const user = userRes.rows[0];
+    if (user.is_active === false) {
+      return res.status(403).json({
+        success: false,
+        message: 'Akun Anda telah dinonaktifkan oleh administrator.'
+      });
+    }
     const passwordMatch = await bcrypt.compare(password, user.password_hash);
     if (!passwordMatch) {
       return res.status(401).json({
@@ -158,7 +171,7 @@ async function logout(req, res) {
 async function getMe(req, res, next) {
   try {
     const userRes = await query(
-      `SELECT id, full_name, email, phone, role, verification_status, profile_photo, bio, created_at
+      `SELECT id, full_name, email, phone, role, verification_status, is_active, profile_photo, bio, created_at
        FROM users WHERE id = $1`,
       [req.user.id]
     );

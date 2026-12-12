@@ -1,43 +1,38 @@
 <template>
-  <div class="notifications-page container">
-    <div class="notif-header card">
+  <div class="notifications-page">
+    <div class="notif-header">
       <div>
-        <h1 class="page-title">Pusat Notifikasi 🔔</h1>
-        <p class="page-subtitle">Informasi status transaksi, pembayaran simulasi, dan kabar terbaru sewa Anda.</p>
+        <p class="page-desc">Pembaruan status transaksi, pembayaran simulasi, dan aktivitas akun Anda.</p>
       </div>
-
-      <div class="header-actions">
-        <button
-          class="btn btn-outline btn-sm"
-          :disabled="unreadCount === 0"
-          @click="markAllAsRead"
-        >
-          ✓ Tandai Semua Sudah Dibaca
-        </button>
-      </div>
+      <button
+        type="button"
+        class="btn btn-outline btn-sm"
+        :disabled="notifStore.unreadCount === 0"
+        @click="markAllAsRead"
+      >
+        ✓ Tandai Semua Sudah Dibaca
+      </button>
     </div>
 
-    <!-- NOTIFICATIONS LIST -->
-    <div class="notif-list-container">
-      <div v-if="loading" class="card skeleton" style="height: 250px;"></div>
+    <div v-if="notifStore.loading" class="skeleton" style="height: 220px;"></div>
 
-      <div v-else-if="notifications.length === 0" class="empty-state card">
-        <div class="empty-icon">📭</div>
-        <h3>Tidak Ada Notifikasi</h3>
-        <p>Anda belum memiliki pemberitahuan baru.</p>
-      </div>
+    <div v-else-if="notifStore.items.length === 0" class="empty-block">
+      <h3>Tidak Ada Notifikasi</h3>
+      <p>Anda belum memiliki pemberitahuan baru saat ini.</p>
+    </div>
 
-      <div v-else class="notif-items-list">
-        <div
-          v-for="n in notifications"
+    <div v-else class="notif-layout">
+      <div class="notif-list">
+        <button
+          v-for="n in notifStore.items"
           :key="n.id"
-          :class="['notif-item card', { unread: !n.is_read }]"
-          @click="handleClickNotification(n)"
+          type="button"
+          :class="['notif-item', { unread: !n.is_read, selected: selectedNotif?.id === n.id }]"
+          @click="openNotification(n)"
         >
           <div class="notif-bullet">
             <span v-if="!n.is_read" class="dot-unread"></span>
           </div>
-
           <div class="notif-content">
             <div class="notif-top">
               <h3 class="notif-item-title">{{ n.title }}</h3>
@@ -45,172 +40,255 @@
             </div>
             <p class="notif-message">{{ n.message }}</p>
           </div>
-
-          <div class="notif-arrow">&rarr;</div>
-        </div>
+        </button>
       </div>
+
+      <!-- Inline Notification Detail Panel (keeps user inside Dashboard Layout) -->
+      <aside v-if="selectedNotif" class="notif-detail card">
+        <div class="detail-head">
+          <span class="eyebrow">Detail Notifikasi</span>
+          <span :class="['badge', selectedNotif.is_read ? 'badge-verified' : 'badge-pending']">
+            {{ selectedNotif.is_read ? 'Sudah Dibaca' : 'Belum Dibaca' }}
+          </span>
+        </div>
+        <h2 class="detail-title">{{ selectedNotif.title }}</h2>
+        <div class="detail-time">{{ formatDate(selectedNotif.created_at) }}</div>
+        <p class="detail-body">{{ selectedNotif.message }}</p>
+
+        <div class="detail-actions">
+          <router-link
+            v-if="resolvedActionUrl(selectedNotif.action_url)"
+            :to="resolvedActionUrl(selectedNotif.action_url)"
+            class="btn btn-primary btn-sm"
+          >
+            Buka Halaman Terkait &rarr;
+          </router-link>
+          <router-link :to="roleBase" class="btn btn-outline btn-sm">
+            Kembali ke Ringkasan Dashboard
+          </router-link>
+        </div>
+      </aside>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
-import { api } from '../services/api';
+import { ref, computed, onMounted } from 'vue';
+import { useAuthStore } from '../stores/auth';
+import { useNotificationStore } from '../stores/notifications';
 import { useToastStore } from '../stores/toast';
 
-const router = useRouter();
+const auth = useAuthStore();
+const notifStore = useNotificationStore();
 const toast = useToastStore();
 
-const notifications = ref([]);
-const unreadCount = ref(0);
-const loading = ref(true);
+const selectedNotif = ref(null);
+
+const roleBase = computed(() => {
+  if (auth.role === 'ADMIN') return '/admin';
+  if (auth.role === 'OWNER') return '/dashboard/owner';
+  return '/dashboard/renter';
+});
 
 function formatDate(dateStr) {
   if (!dateStr) return '';
-  return new Date(dateStr).toLocaleDateString('id-ID', {
+  return new Date(dateStr).toLocaleString('id-ID', {
     day: 'numeric',
     month: 'short',
+    year: 'numeric',
     hour: '2-digit',
     minute: '2-digit'
   });
 }
 
-async function loadNotifications() {
-  loading.value = true;
-  try {
-    const res = await api.notifications.getAll();
-    notifications.value = res.notifications || [];
-    unreadCount.value = res.unread_count || 0;
-  } catch (e) {
-    console.error('Failed to load notifications', e);
-  } finally {
-    loading.value = false;
+function resolvedActionUrl(url) {
+  if (!url) return null;
+  if (url.startsWith('/booking/')) {
+    return `${roleBase.value}${url}`;
+  }
+  if (url === '/dashboard/owner' && auth.role === 'OWNER') return '/dashboard/owner/requests';
+  if (url === '/admin' && auth.role === 'ADMIN') return '/admin/disputes';
+  return url;
+}
+
+async function openNotification(n) {
+  selectedNotif.value = n;
+  if (!n.is_read) {
+    await notifStore.markAsRead(n.id);
   }
 }
 
 async function markAllAsRead() {
   try {
-    await api.notifications.markAllAsRead();
-    notifications.value.forEach(n => { n.is_read = true; });
-    unreadCount.value = 0;
+    await notifStore.markAllAsRead();
     toast.success('Semua notifikasi ditandai sudah dibaca.');
   } catch (e) {
     toast.error('Gagal menandai notifikasi.');
   }
 }
 
-async function handleClickNotification(n) {
-  if (!n.is_read) {
-    await api.notifications.markAsRead(n.id).catch(() => {});
-    n.is_read = true;
-    if (unreadCount.value > 0) unreadCount.value--;
+onMounted(async () => {
+  await notifStore.fetchAll();
+  if (notifStore.items.length > 0) {
+    selectedNotif.value = notifStore.items[0];
   }
-  if (n.action_url) {
-    router.push(n.action_url);
-  }
-}
-
-onMounted(() => {
-  loadNotifications();
 });
 </script>
 
 <style scoped>
-.notifications-page {
-  padding-top: 30px;
-  padding-bottom: 70px;
-  max-width: 820px;
-}
-
 .notif-header {
-  padding: 24px 30px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
 }
 
-.page-title {
-  font-size: 1.6rem;
-  font-weight: 800;
-  margin-bottom: 4px;
+.page-desc {
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
-.page-subtitle {
-  color: var(--text-muted);
-  font-size: 0.88rem;
+.notif-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 24px;
+  align-items: start;
 }
 
-.notif-items-list {
+.notif-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  border-top: 1px solid var(--line);
 }
 
 .notif-item {
-  padding: 18px 20px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 14px;
   display: flex;
-  align-items: center;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 12px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.18s;
 }
 
 .notif-item:hover {
-  transform: translateX(4px);
-  border-color: var(--primary);
+  background: var(--alabaster);
 }
 
 .notif-item.unread {
-  background: #f4fbf7;
-  border-left: 4px solid var(--primary);
+  background: var(--alabaster);
+  border-left: 3px solid var(--ink);
+}
+
+.notif-item.selected {
+  background: #EFEFED;
 }
 
 .notif-bullet {
-  width: 14px;
-  display: flex;
-  justify-content: center;
+  width: 10px;
+  padding-top: 6px;
 }
 
 .dot-unread {
-  width: 10px;
-  height: 10px;
+  display: block;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--ink);
 }
 
 .notif-content {
   flex: 1;
+  min-width: 0;
 }
 
 .notif-top {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 10px;
   margin-bottom: 4px;
 }
 
 .notif-item-title {
-  font-size: 0.98rem;
+  font-size: 0.94rem;
   font-weight: 700;
 }
 
 .notif-time {
-  font-size: 0.75rem;
-  color: var(--text-muted);
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
 .notif-message {
-  font-size: 0.88rem;
-  color: #475569;
-  line-height: 1.45;
+  font-size: 0.84rem;
+  color: var(--charcoal);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
-.notif-arrow {
-  color: var(--text-muted);
+.notif-detail {
+  padding: 24px;
+  position: sticky;
+  top: 92px;
+}
+
+.detail-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.detail-title {
   font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.detail-time {
+  font-size: 0.76rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.detail-body {
+  font-size: 0.92rem;
+  color: var(--charcoal);
+  line-height: 1.65;
+  margin-bottom: 22px;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.empty-block {
+  padding: 56px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .notif-layout {
+    grid-template-columns: 1fr;
+  }
+  .notif-detail {
+    position: static;
+  }
 }
 </style>

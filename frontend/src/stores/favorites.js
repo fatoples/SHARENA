@@ -30,6 +30,11 @@ export const useFavoritesStore = defineStore('favorites', {
       }
     },
 
+    clearFavorites() {
+      this.favoriteIds = new Set();
+      this.items = [];
+    },
+
     async toggleFavorite(product) {
       const auth = useAuthStore();
       if (!auth.isAuthenticated) return false;

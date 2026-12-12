@@ -1,30 +1,22 @@
 <template>
   <div class="auth-page container">
-    <div class="auth-card card">
+    <div class="auth-split">
       <!-- LEFT ARTWORK -->
       <div class="auth-banner hide-mobile">
-        <div class="banner-content">
-          <div class="banner-badge">Gabung Komunitas</div>
-          <h2 class="banner-title">Mulai Berbagi, Kurangi Membeli.</h2>
-          <p class="banner-text">
-            Daftarkan akun Anda dalam hitungan detik. Pilih menjadi penyewa cerdas atau pemilik barang yang produktif menghasilkan uang.
-          </p>
+        <span class="eyebrow eyebrow-light">Gabung Komunitas</span>
+        <h2 class="banner-title">Mulai Berbagi, Kurangi Membeli.</h2>
+        <p class="banner-text">
+          Daftarkan akun Anda dan pilih peran sebagai penyewa atau pemilik barang di ekosistem sharing economy SHARENA.
+        </p>
 
-          <div class="role-highlights">
-            <div class="role-box">
-              <span class="role-icon">📦</span>
-              <div>
-                <strong>Sebagai Penyewa</strong>
-                <p>Akses ratusan alat fotografi, camping, dan elektronik tanpa biaya beli mahal.</p>
-              </div>
-            </div>
-            <div class="role-box">
-              <span class="role-icon">🏪</span>
-              <div>
-                <strong>Sebagai Pemilik</strong>
-                <p>Ubah peralatan menganggur di lemari menjadi sumber penghasilan pasif yang aman.</p>
-              </div>
-            </div>
+        <div class="banner-points">
+          <div class="point-item">
+            <strong>Sebagai Penyewa</strong>
+            <p>Akses peralatan fotografi, camping, dan elektronik tanpa biaya beli mahal.</p>
+          </div>
+          <div class="point-item">
+            <strong>Sebagai Pemilik</strong>
+            <p>Ubah barang jarang terpakai menjadi sumber penghasilan tambahan yang terkelola.</p>
           </div>
         </div>
       </div>
@@ -32,6 +24,7 @@
       <!-- RIGHT FORM -->
       <div class="auth-form-side">
         <div class="form-header">
+          <span class="eyebrow">Pendaftaran</span>
           <h1 class="auth-title">Daftar Akun Baru</h1>
           <p class="auth-subtitle">Lengkapi formulir di bawah ini untuk memulai.</p>
         </div>
@@ -61,7 +54,7 @@
             </div>
 
             <div class="form-group flex-1">
-              <label class="form-label">Nomor WhatsApp / HP</label>
+              <label class="form-label">Nomor HP / WhatsApp</label>
               <input
                 v-model="form.phone"
                 type="tel"
@@ -72,13 +65,11 @@
             </div>
           </div>
 
-          <!-- Role Selection -->
           <div class="form-group">
             <label class="form-label">Peran Utama Anda</label>
             <div class="role-selector">
               <label :class="['role-option', { selected: form.role === 'RENTER' }]">
                 <input type="radio" v-model="form.role" value="RENTER" />
-                <span class="role-emoji">🎒</span>
                 <div>
                   <strong>Penyewa</strong>
                   <small>Ingin menyewa barang</small>
@@ -87,7 +78,6 @@
 
               <label :class="['role-option', { selected: form.role === 'OWNER' }]">
                 <input type="radio" v-model="form.role" value="OWNER" />
-                <span class="role-emoji">🏪</span>
                 <div>
                   <strong>Pemilik</strong>
                   <small>Ingin menyewakan barang</small>
@@ -196,109 +186,94 @@ async function handleRegister() {
 
 <style scoped>
 .auth-page {
-  padding: 50px 20px 80px;
+  padding: 56px 20px 88px;
   display: flex;
   justify-content: center;
 }
 
-.auth-card {
+.auth-split {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
+  grid-template-columns: 0.9fr 1.15fr;
   max-width: 1040px;
   width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: var(--shadow-xl);
-  border-radius: var(--radius-xl);
+  background: var(--white);
 }
 
 .auth-banner {
-  background: linear-gradient(135deg, #105C46 0%, #15966B 100%);
-  color: #ffffff;
-  padding: 50px 40px;
+  background: var(--ink);
+  color: var(--white);
+  padding: 52px 44px;
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
-.banner-badge {
-  display: inline-block;
-  align-self: flex-start;
-  padding: 4px 12px;
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
-  border-radius: 9999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  margin-bottom: 20px;
+.eyebrow-light {
+  color: #A3A3A3;
+  margin-bottom: 14px;
 }
 
 .banner-title {
-  color: #ffffff;
-  font-size: 2.1rem;
+  color: var(--white);
+  font-size: 2.05rem;
   font-weight: 800;
   margin-bottom: 16px;
-  line-height: 1.25;
 }
 
 .banner-text {
-  font-size: 0.95rem;
-  color: #E6F5EE;
-  line-height: 1.6;
+  font-size: 0.94rem;
+  color: #D4D4D4;
+  line-height: 1.65;
   margin-bottom: 36px;
 }
 
-.role-highlights {
+.banner-points {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
+  border-top: 1px solid var(--charcoal);
+  padding-top: 24px;
 }
 
-.role-box {
-  display: flex;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  font-size: 0.85rem;
-}
-
-.role-icon {
-  font-size: 1.5rem;
-}
-
-.role-box strong {
+.point-item strong {
   display: block;
-  color: #ffffff;
-}
-
-.role-box p {
-  color: #D1FAE5;
-  font-size: 0.8rem;
-}
-
-.auth-form-side {
-  padding: 44px 40px;
-  background: #ffffff;
-}
-
-.form-header {
-  margin-bottom: 22px;
-}
-
-.auth-title {
-  font-size: 1.8rem;
-  font-weight: 800;
+  font-size: 0.92rem;
   margin-bottom: 4px;
 }
 
+.point-item p {
+  font-size: 0.82rem;
+  color: #A3A3A3;
+}
+
+.auth-form-side {
+  padding: 44px;
+}
+
+.form-header {
+  margin-bottom: 24px;
+}
+
+.auth-title {
+  font-size: 1.75rem;
+  margin: 8px 0 6px;
+}
+
 .auth-subtitle {
-  color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  color: var(--muted);
 }
 
 .form-row-2 {
   display: flex;
   gap: 14px;
+}
+
+.flex-1 {
+  flex: 1;
 }
 
 .role-selector {
@@ -311,66 +286,70 @@ async function handleRegister() {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.role-option input {
-  display: none;
+  transition: border-color 0.2s, background-color 0.2s;
 }
 
 .role-option.selected {
-  border-color: var(--primary);
-  background-color: var(--accent);
-}
-
-.role-emoji {
-  font-size: 1.4rem;
+  border-color: var(--ink);
+  background: var(--alabaster);
 }
 
 .role-option strong {
   display: block;
   font-size: 0.9rem;
-  color: var(--text-main);
 }
 
 .role-option small {
-  font-size: 0.72rem;
-  color: var(--text-muted);
+  font-size: 0.76rem;
+  color: var(--muted);
 }
 
 .alert-error {
   background: var(--danger-bg);
-  border: 1px solid #fecaca;
   color: var(--danger);
+  border: 1px solid #FECACA;
   padding: 10px 14px;
-  border-radius: var(--radius-md);
-  font-size: 0.85rem;
-  margin-bottom: 18px;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  margin-bottom: 16px;
+}
+
+.w-full {
+  width: 100%;
 }
 
 .auth-footer {
+  margin-top: 22px;
   text-align: center;
-  margin-top: 20px;
-  font-size: 0.88rem;
-  color: var(--text-muted);
+  font-size: 0.86rem;
+  color: var(--muted);
 }
 
 .login-link {
-  color: var(--primary);
+  color: var(--ink);
   font-weight: 700;
+  text-decoration: underline;
 }
 
 @media (max-width: 768px) {
-  .auth-card {
+  .auth-split {
     grid-template-columns: 1fr;
   }
-  .form-row-2 {
+  .auth-form-side {
+    padding: 32px 24px;
+  }
+  .form-row-2,
+  .role-selector {
     flex-direction: column;
+    grid-template-columns: 1fr;
     gap: 0;
+  }
+  .role-selector {
+    gap: 10px;
   }
 }
 </style>

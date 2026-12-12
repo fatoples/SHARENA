@@ -115,7 +115,33 @@ async function getProductReviews(req, res, next) {
   }
 }
 
+async function getMyReviews(req, res, next) {
+  try {
+    const result = await query(
+      `SELECT r.*,
+              p.name AS product_name, p.slug AS product_slug,
+              b.booking_code,
+              u_owner.full_name AS owner_name
+       FROM reviews r
+       JOIN products p ON r.product_id = p.id
+       JOIN bookings b ON r.booking_id = b.id
+       JOIN users u_owner ON r.reviewed_user_id = u_owner.id
+       WHERE r.reviewer_id = $1
+       ORDER BY r.created_at DESC`,
+      [req.user.id]
+    );
+
+    res.json({
+      success: true,
+      reviews: result.rows
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   createReview,
-  getProductReviews
+  getProductReviews,
+  getMyReviews
 };
