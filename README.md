@@ -8,6 +8,7 @@ Platform digital penyewaan barang antar-individu (*peer-to-peer rental marketpla
 
 ## 📌 Daftar Isi
 - [Tentang SHARENA](#-tentang-sharena)
+- [Tim Pengembang SHARENA](#-tim-pengembang-sharena)
 - [Nilai Ekonomi & Sosial](#-nilai-ekonomi--sosial)
 - [Fitur Utama](#-fitur-utama)
 - [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
@@ -35,6 +36,20 @@ SHARENA dikembangkan sebagai solusi cerdas mengatasi pemborosan finansial dan pe
    - Mendorong budaya berbagi (*circular economy*).
    - Menekan jejak karbon manufaktur dan timbulan limbah elektronik.
    - **Tarif Sosial:** Pemilik dapat menawarkan subsidi harga sewa murah untuk keperluan tugas akademik mahasiswa, riset, atau kegiatan sosial kemanusiaan.
+
+---
+
+## 👥 Tim Pengembang SHARENA
+
+Website SHARENA dikembangkan oleh lima mahasiswa Program Studi Bisnis Digital:
+
+| Nama | NIM | Peran | Tanggung Jawab |
+|---|---|---|---|
+| **Sri Bintang Pamungkas** | `24367028` | Project Manager & Business Analyst | Menentukan konsep, tujuan, alur penggunaan, kebutuhan pengguna, pembagian tugas, dan koordinasi tim. |
+| **Ilda Hidayati** | `23367028` | UI/UX Designer & Frontend Developer | Merancang tampilan visual, warna, layout responsif, Landing Page, Explore, dan Detail Produk. |
+| **Fajar Kurnia** | `23367020` | Backend Developer | Mengembangkan autentikasi, RBAC, sistem penyewaan, transaksi, pembayaran simulasi, dan notifikasi. |
+| **Jullyanda Fajar Pratama** | `23367031` | Database Engineer & System Integration | Merancang dan mengelola skema PostgreSQL, relasi tabel, migrasi, seed data, dan integrasi sistem. |
+| **Yusma Diana** | `23367055` | QA Engineer & Frontend Developer | Membangun Dashboard (Renter, Owner, Admin), halaman Impact & Notifications, serta pengujian dan perbaikan bug. |
 
 ---
 
@@ -435,4 +450,5 @@ node tests/integration.test.js
 
 **SHARENA — Share More, Own Less.**
 *Dikembangkan dengan penuh dedikasi sebagai platform Peer-to-Peer Rental Marketplace modern berbasis Sharing Economy.*
+"# SHARENA" 
 "# SHARENA" 
