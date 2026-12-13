@@ -21,7 +21,7 @@
       <div v-if="bookings.length === 0" class="empty-block">Belum ada riwayat booking.</div>
       <div v-else class="bookings-list">
         <div v-for="b in bookings" :key="b.id" class="booking-row">
-          <img :src="b.product_image" :alt="b.product_name" class="booking-img" />
+          <img :src="getProductImageUrl(b.product_image)" :alt="b.product_name" class="booking-img" @error="e => handleImgError(e)" />
           <div class="booking-body">
             <div class="booking-top">
               <span class="booking-code">#{{ b.booking_code }}</span>
@@ -98,6 +98,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { api } from '../../services/api';
+import { getProductImageUrl, handleImgError } from '../../utils/media';
 
 const tab = ref('bookings');
 const loading = ref(true);

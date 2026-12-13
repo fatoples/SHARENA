@@ -186,7 +186,7 @@ onMounted(async () => {
 
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 36px 24px;
 }
 
@@ -228,9 +228,9 @@ onMounted(async () => {
   text-align: center;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1024px) {
   .products-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

@@ -157,7 +157,7 @@
         </div>
 
         <div v-if="loading" class="products-grid">
-          <div v-for="i in 6" :key="i" class="skeleton" style="height: 380px;"></div>
+          <div v-for="i in 9" :key="i" class="skeleton" style="height: 360px;"></div>
         </div>
 
         <div v-else-if="products.length === 0" class="empty-editorial">
@@ -175,7 +175,7 @@
         </div>
 
         <!-- Pagination -->
-        <div v-if="pagination.total_pages > 1" class="pagination-container">
+        <nav v-if="pagination.total_pages > 1" class="pagination-container" aria-label="Navigasi Halaman Katalog">
           <button
             type="button"
             class="btn btn-outline btn-sm"
@@ -185,9 +185,18 @@
             &laquo; Sebelumnya
           </button>
 
-          <span class="page-indicator">
-            Halaman {{ pagination.page }} dari {{ pagination.total_pages }}
-          </span>
+          <div class="page-numbers">
+            <button
+              v-for="pNum in visiblePages"
+              :key="pNum"
+              type="button"
+              :class="['page-num-btn', { active: pNum === pagination.page }]"
+              :aria-current="pNum === pagination.page ? 'page' : undefined"
+              @click="goToPage(pNum)"
+            >
+              {{ pNum }}
+            </button>
+          </div>
 
           <button
             type="button"
@@ -197,7 +206,7 @@
           >
             Berikutnya &raquo;
           </button>
-        </div>
+        </nav>
       </main>
     </div>
   </div>
@@ -232,8 +241,13 @@ const filters = reactive({
 const pagination = reactive({
   total: 0,
   page: 1,
-  limit: 12,
+  limit: 9,
   total_pages: 1
+});
+
+const visiblePages = computed(() => {
+  const total = Math.max(1, pagination.total_pages || 1);
+  return Array.from({ length: total }, (_, idx) => idx + 1);
 });
 
 const hasActiveFilters = computed(() => {
@@ -270,7 +284,7 @@ async function fetchProducts() {
       min_rating: filters.min_rating,
       sort: filters.sort,
       page: filters.page,
-      limit: 12
+      limit: 9
     };
 
     const res = await api.products.getAll(params);
@@ -334,12 +348,24 @@ function updateRoute() {
 watch(
   () => route.query,
   (newQuery) => {
-    if (newQuery.category !== undefined && newQuery.category !== filters.category) {
-      filters.category = newQuery.category || '';
-      fetchProducts();
+    let changed = false;
+    const nextCat = newQuery.category || '';
+    const nextQ = newQuery.q || '';
+    const nextSocial = newQuery.social_price === 'true';
+    if (nextCat !== filters.category) {
+      filters.category = nextCat;
+      changed = true;
     }
-    if (newQuery.q !== undefined && newQuery.q !== filters.search) {
-      filters.search = newQuery.q || '';
+    if (nextQ !== filters.search) {
+      filters.search = nextQ;
+      changed = true;
+    }
+    if (nextSocial !== filters.social_price) {
+      filters.social_price = nextSocial;
+      changed = true;
+    }
+    if (changed) {
+      filters.page = 1;
       fetchProducts();
     }
   }
@@ -563,8 +589,9 @@ onMounted(async () => {
 
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 40px 24px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 24px;
+  align-items: stretch;
 }
 
 .empty-editorial {
@@ -587,20 +614,48 @@ onMounted(async () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   margin-top: 56px;
   padding-top: 28px;
   border-top: 1px solid var(--line);
+  flex-wrap: wrap;
 }
 
-.page-indicator {
-  font-size: 0.84rem;
-  color: var(--muted);
+.page-numbers {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.page-num-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.page-num-btn:hover {
+  border-color: var(--ink);
+}
+
+.page-num-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
 }
 
 @media (max-width: 1120px) {
   .products-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

@@ -30,6 +30,11 @@ const router = createRouter({
       component: () => import('../pages/ExploreView.vue')
     },
     {
+      path: '/categories',
+      name: 'Categories',
+      component: () => import('../pages/CategoriesView.vue')
+    },
+    {
       path: '/product/:id',
       name: 'ProductDetail',
       component: () => import('../pages/ProductDetailView.vue')

@@ -21,6 +21,7 @@ const impactRoutes = require('./routes/impactRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Middleware
 app.use(cors({

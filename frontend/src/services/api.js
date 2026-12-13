@@ -1,4 +1,5 @@
-const BASE_URL = '/api';
+const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const BASE_URL = `${API_ORIGIN}/api`;
 
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('sharena_token');
@@ -108,13 +109,13 @@ export const api = {
 
   // Uploads
   uploads: {
-    uploadImage: async (file) => {
+    uploadImage: async (file, folder = 'products') => {
       const token = localStorage.getItem('sharena_token');
       const formData = new FormData();
       formData.append('image', file);
       const headers = {};
       if (token) headers['Authorization'] = `Bearer ${token}`;
-      const response = await fetch(`${BASE_URL}/uploads`, {
+      const response = await fetch(`${BASE_URL}/uploads?folder=${encodeURIComponent(folder)}`, {
         method: 'POST',
         headers,
         body: formData
@@ -122,6 +123,25 @@ export const api = {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
         const error = new Error(data.message || 'Gagal mengunggah gambar.');
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    },
+    uploadImages: async (files, folder = 'products') => {
+      const token = localStorage.getItem('sharena_token');
+      const formData = new FormData();
+      Array.from(files).forEach((file) => formData.append('images', file));
+      const headers = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const response = await fetch(`${BASE_URL}/uploads/multiple?folder=${encodeURIComponent(folder)}`, {
+        method: 'POST',
+        headers,
+        body: formData
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(data.message || 'Gagal mengunggah beberapa gambar.');
         error.status = response.status;
         throw error;
       }

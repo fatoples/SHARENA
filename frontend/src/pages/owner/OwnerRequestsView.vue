@@ -19,7 +19,7 @@
     </div>
     <div v-else class="requests-list">
       <div v-for="b in displayed" :key="b.id" class="request-card card">
-        <img :src="b.product_image" :alt="b.product_name" class="request-img" />
+        <img :src="getProductImageUrl(b.product_image)" :alt="b.product_name" class="request-img" @error="e => handleImgError(e)" />
         <div class="request-info">
           <div class="request-top">
             <span class="booking-code">#{{ b.booking_code }}</span>
@@ -52,6 +52,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useToastStore } from '../../stores/toast';
 import { api } from '../../services/api';
+import { getProductImageUrl, handleImgError } from '../../utils/media';
 
 const toast = useToastStore();
 const loading = ref(true);

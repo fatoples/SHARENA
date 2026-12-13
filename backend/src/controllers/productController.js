@@ -22,11 +22,11 @@ async function getProducts(req, res, next) {
       min_rating,
       sort,
       page = 1,
-      limit = 12
+      limit = 9
     } = req.query;
 
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.max(1, Math.min(50, parseInt(limit, 10) || 12));
+    const limitNum = Math.max(1, Math.min(50, parseInt(limit, 10) || 9));
     const offset = (pageNum - 1) * limitNum;
 
     const conditions = ["p.status = 'active'"];
@@ -72,13 +72,25 @@ async function getProducts(req, res, next) {
 
     const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    // Count total matching
-    const countSql = `
-      SELECT COUNT(DISTINCT p.id) AS total
-      FROM products p
-      JOIN categories c ON p.category_id = c.id
-      ${whereClause}
-    `;
+    // Count total matching (accounts for min_rating HAVING filter if present)
+    const countSql = min_rating
+      ? `
+        SELECT COUNT(*)::int AS total FROM (
+          SELECT p.id
+          FROM products p
+          JOIN categories c ON p.category_id = c.id
+          LEFT JOIN reviews r ON p.id = r.product_id
+          ${whereClause}
+          GROUP BY p.id
+          HAVING COALESCE(ROUND(AVG(r.rating), 1), 0) >= ${parseFloat(min_rating)}
+        ) filtered_products
+      `
+      : `
+        SELECT COUNT(DISTINCT p.id) AS total
+        FROM products p
+        JOIN categories c ON p.category_id = c.id
+        ${whereClause}
+      `;
     const countResult = await query(countSql, params);
     const total = parseInt(countResult.rows[0].total, 10);
 
@@ -262,9 +274,12 @@ async function createProduct(req, res, next) {
 
     const product = productRes.rows[0];
 
-    // Insert images
-    const imageList = Array.isArray(images) && images.length > 0
-      ? images
+    // Insert images (clean, non-empty, deduplicated)
+    const cleanedImages = Array.isArray(images)
+      ? [...new Set(images.map((u) => (typeof u === 'string' ? u.trim() : '')).filter(Boolean))]
+      : [];
+    const imageList = cleanedImages.length > 0
+      ? cleanedImages
       : ['/images/products/product-placeholder.png'];
 
     for (let i = 0; i < imageList.length; i++) {
@@ -359,13 +374,16 @@ async function updateProduct(req, res, next) {
     );
 
     // If images array provided, replace images
-    if (Array.isArray(images) && images.length > 0) {
-      await client.query('DELETE FROM product_images WHERE product_id = $1', [id]);
-      for (let i = 0; i < images.length; i++) {
-        await client.query(
-          `INSERT INTO product_images (product_id, image_url, is_primary) VALUES ($1, $2, $3)`,
-          [id, images[i], i === 0]
-        );
+    if (Array.isArray(images)) {
+      const cleanedImages = [...new Set(images.map((u) => (typeof u === 'string' ? u.trim() : '')).filter(Boolean))];
+      if (cleanedImages.length > 0) {
+        await client.query('DELETE FROM product_images WHERE product_id = $1', [id]);
+        for (let i = 0; i < cleanedImages.length; i++) {
+          await client.query(
+            `INSERT INTO product_images (product_id, image_url, is_primary) VALUES ($1, $2, $3)`,
+            [id, cleanedImages[i], i === 0]
+          );
+        }
       }
     }
 

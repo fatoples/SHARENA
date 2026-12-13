@@ -23,7 +23,7 @@
 
     <div v-else class="bookings-list">
       <div v-for="b in filteredBookings" :key="b.id" class="booking-row">
-        <img :src="b.product_image" :alt="b.product_name" class="booking-img" />
+        <img :src="getProductImageUrl(b.product_image)" :alt="b.product_name" class="booking-img" @error="e => handleImgError(e)" />
         <div class="booking-body">
           <div class="booking-top">
             <span class="booking-code">#{{ b.booking_code }}</span>
@@ -75,6 +75,7 @@ import { ref, reactive, computed, onMounted } from 'vue';
 import { useToastStore } from '../../stores/toast';
 import { api } from '../../services/api';
 import ConfirmModal from '../../components/ConfirmModal.vue';
+import { getProductImageUrl, handleImgError } from '../../utils/media';
 
 const toast = useToastStore();
 const bookings = ref([]);

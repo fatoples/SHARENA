@@ -1,3 +1,5 @@
+const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
 export const DEFAULT_AVATARS = {
   ADMIN: '/images/avatars/admin-default.png',
   OWNER: '/images/avatars/owner-default.png',
@@ -6,22 +8,30 @@ export const DEFAULT_AVATARS = {
 
 export const PRODUCT_PLACEHOLDER = '/images/products/product-placeholder.png';
 
+export function resolveMediaUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('/uploads/') && API_ORIGIN) {
+    return `${API_ORIGIN}${trimmed}`;
+  }
+  return trimmed;
+}
+
 export function getDefaultAvatar(role = 'RENTER') {
   const key = String(role || 'RENTER').toUpperCase();
   return DEFAULT_AVATARS[key] || DEFAULT_AVATARS.RENTER;
 }
 
 export function getAvatarUrl(photo, role = 'RENTER') {
-  if (photo && typeof photo === 'string' && photo.trim()) {
-    return photo.trim();
-  }
+  const resolved = resolveMediaUrl(photo);
+  if (resolved) return resolved;
   return getDefaultAvatar(role);
 }
 
 export function getProductImageUrl(url) {
-  if (url && typeof url === 'string' && url.trim()) {
-    return url.trim();
-  }
+  const resolved = resolveMediaUrl(url);
+  if (resolved) return resolved;
   return PRODUCT_PLACEHOLDER;
 }
 

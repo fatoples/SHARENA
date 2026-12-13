@@ -136,6 +136,8 @@ async function toggleFav() {
 .product-tile {
   display: flex;
   flex-direction: column;
+  height: 100%;
+  min-width: 0;
   cursor: pointer;
   background: transparent;
 }
@@ -143,18 +145,19 @@ async function toggleFav() {
 .media-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 4.4;
+  aspect-ratio: 4 / 3;
+  max-height: 260px;
   background-color: var(--alabaster);
   overflow: hidden;
   border-radius: var(--radius-md);
   transform-style: preserve-3d;
   will-change: transform;
   box-shadow: 0 2px 10px rgba(17, 17, 17, 0.04);
-  transition: box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .product-tile:hover .media-stage {
-  box-shadow: 0 24px 44px rgba(17, 17, 17, 0.14);
+  box-shadow: 0 18px 36px rgba(17, 17, 17, 0.12);
 }
 
 .product-img {
@@ -163,11 +166,12 @@ async function toggleFav() {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .product-tile:hover .product-img {
-  transform: scale(1.045);
+  transform: scale(1.03);
 }
 
 .media-top {
@@ -250,7 +254,8 @@ async function toggleFav() {
 
 /* Editorial Typography Underneath — Zero Box */
 .tile-info {
-  padding: 16px 2px 4px;
+  flex: 1;
+  padding: 14px 2px 4px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -283,6 +288,7 @@ async function toggleFav() {
   font-weight: 700;
   color: var(--ink);
   line-height: 1.35;
+  min-height: calc(1.35em * 2);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -293,7 +299,8 @@ async function toggleFav() {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-top: 4px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
 .price-amount {

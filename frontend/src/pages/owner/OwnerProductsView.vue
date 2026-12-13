@@ -29,7 +29,7 @@
           <tr v-for="p in products" :key="p.id">
             <td>
               <div class="prod-cell">
-                <img :src="p.primary_image" class="prod-img" alt="Product" />
+                <img :src="getProductImageUrl(p.primary_image)" class="prod-img" alt="Product" @error="e => handleImgError(e)" />
                 <div>
                   <div class="prod-name">{{ p.name }}</div>
                   <span v-if="p.social_price" class="social-tag">Tarif Sosial</span>
@@ -78,6 +78,7 @@ import { ref, reactive, onMounted } from 'vue';
 import { useToastStore } from '../../stores/toast';
 import { api } from '../../services/api';
 import ConfirmModal from '../../components/ConfirmModal.vue';
+import { getProductImageUrl, handleImgError } from '../../utils/media';
 
 const toast = useToastStore();
 const loading = ref(true);

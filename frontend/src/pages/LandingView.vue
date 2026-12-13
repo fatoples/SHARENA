@@ -117,14 +117,14 @@
             <span class="eyebrow">01 / Katalog Terkurasi</span>
             <h2 class="section-title">Kategori Kebutuhan</h2>
           </div>
-          <router-link to="/explore" class="editorial-link">
-            Lihat Semua ({{ categories.length }}) &rarr;
+          <router-link to="/categories" class="editorial-link">
+            Lihat Semua Kategori ({{ categories.length }}) &rarr;
           </router-link>
         </div>
 
         <div class="category-strip">
           <router-link
-            v-for="(cat, idx) in categories"
+            v-for="(cat, idx) in categories.slice(0, 6)"
             :key="cat.id"
             :to="`/explore?category=${cat.slug}`"
             class="category-row-item"
@@ -185,7 +185,7 @@
         </div>
 
         <div v-if="loadingProducts" class="products-grid">
-          <div v-for="i in 4" :key="i" class="skeleton" style="height: 390px;"></div>
+          <div v-for="i in 6" :key="i" class="skeleton" style="height: 360px;"></div>
         </div>
 
         <div v-else-if="featuredProducts.length === 0" class="empty-editorial">
@@ -194,7 +194,7 @@
 
         <div v-else class="products-grid">
           <ProductCard
-            v-for="product in featuredProducts.slice(0, 8)"
+            v-for="product in featuredProducts.slice(0, 6)"
             :key="product.id"
             :product="product"
           />
@@ -697,23 +697,21 @@ onMounted(() => {
 /* CATEGORIES EDITORIAL STRIP */
 .category-strip {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
 }
 
 .category-row-item {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
   padding: 24px 20px;
   min-width: 0;
   max-width: 100%;
+  border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   transition: background-color 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.category-row-item:nth-child(odd) {
-  border-right: 1px solid var(--line);
 }
 
 .category-row-item:hover {
@@ -801,8 +799,9 @@ onMounted(() => {
 
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 36px 24px;
+  align-items: stretch;
 }
 
 .empty-editorial {
@@ -988,8 +987,11 @@ onMounted(() => {
 }
 
 @media (max-width: 1080px) {
+  .category-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .products-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hero-grid {
     grid-template-columns: 1fr;
@@ -1018,29 +1020,29 @@ onMounted(() => {
     border-top: 1px solid var(--line);
     padding: 10px 0;
   }
-  .category-strip {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .category-row-item {
-    padding: 18px 8px;
-    gap: 12px;
-  }
-  .cat-desc {
-    white-space: normal;
-  }
-  .category-row-item:nth-child(odd) {
-    border-right: none;
-  }
-  .products-grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
   .stage-composition {
     padding-left: 0;
     padding-bottom: 0;
   }
   .stage-secondary {
     display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .category-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .category-row-item {
+    padding: 18px 14px;
+    gap: 12px;
+  }
+  .cat-desc {
+    white-space: normal;
+  }
+  .products-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
   }
 }
 </style>

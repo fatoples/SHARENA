@@ -134,28 +134,67 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label">Foto Barang (Upload File atau URL) <span class="required">*</span></label>
+            <label class="form-label">Foto Barang (Maks. 6 Foto: JPG, JPEG, PNG, WEBP) <span class="required">*</span></label>
             <div class="upload-row">
               <label class="btn btn-outline btn-sm upload-btn">
-                <span>{{ uploadingImage ? 'Mengunggah...' : '📤 Unggah File Foto' }}</span>
-                <input type="file" accept="image/*" class="hidden-file-input" @change="handleFileUpload" :disabled="uploadingImage" />
+                <span>{{ uploadingImage ? 'Mengunggah...' : '📤 Unggah Foto (Bisa Pilih Lebih dari 1)' }}</span>
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  multiple
+                  class="hidden-file-input"
+                  @change="handleFileUpload"
+                  :disabled="uploadingImage"
+                />
               </label>
-              <span class="upload-or">atau masukkan URL:</span>
+              <span class="upload-or">atau tambah tautan gambar:</span>
             </div>
-            <input
-              v-model="form.primary_image"
-              type="text"
-              class="form-input"
-              placeholder="/uploads/... atau /images/products/..."
-              required
-            />
-            <small class="field-help">Unggah foto dari perangkat Anda (maks 5MB) atau masukkan tautan gambar langsung.</small>
+            <div class="url-add-row">
+              <input
+                v-model="manualImageInput"
+                type="text"
+                class="form-input"
+                placeholder="/images/products/... atau https://..."
+                @keyup.enter.prevent="addManualImage"
+              />
+              <button type="button" class="btn btn-outline btn-sm" @click="addManualImage">Tambah</button>
+            </div>
+            <small class="field-help">Format yang didukung: JPG, JPEG, PNG, WEBP (maks 5 MB/file). Foto pertama menjadi sampul utama produk.</small>
+            <p v-if="uploadErrorMsg" class="text-danger upload-error-msg">{{ uploadErrorMsg }}</p>
           </div>
 
-          <div v-if="form.primary_image" class="image-preview-box">
-            <span class="preview-label">Pratinjau Foto:</span>
-            <img :src="form.primary_image" alt="Preview" class="preview-img" @error="imageError = true" />
-            <span v-if="imageError" class="text-danger">URL gambar tidak valid.</span>
+          <div v-if="galleryImages.length > 0" class="image-preview-box">
+            <span class="preview-label">Galeri Foto ({{ galleryImages.length }}/6):</span>
+            <div class="gallery-preview-grid">
+              <div v-for="(imgUrl, idx) in galleryImages" :key="`${imgUrl}-${idx}`" class="preview-tile">
+                <div class="preview-media">
+                  <img
+                    :src="getProductImageUrl(imgUrl)"
+                    :alt="`Foto ${idx + 1}`"
+                    class="preview-img"
+                    @error="e => handleImgError(e)"
+                  />
+                  <span v-if="idx === 0" class="primary-badge">Foto Utama</span>
+                </div>
+                <div class="preview-actions">
+                  <button
+                    v-if="idx !== 0"
+                    type="button"
+                    class="mini-action-btn"
+                    @click="setPrimaryImage(idx)"
+                  >
+                    Jadikan Utama
+                  </button>
+                  <button
+                    type="button"
+                    class="mini-action-btn danger"
+                    @click="removeImage(idx)"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="form-group">
@@ -187,6 +226,7 @@ import { ref, reactive, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../services/api';
 import { useToastStore } from '../stores/toast';
+import { getProductImageUrl, handleImgError } from '../utils/media';
 
 const route = useRoute();
 const router = useRouter();
@@ -195,8 +235,14 @@ const toast = useToastStore();
 const isEdit = computed(() => !!route.params.id);
 const submitting = ref(false);
 const uploadingImage = ref(false);
-const imageError = ref(false);
+const uploadErrorMsg = ref('');
+const manualImageInput = ref('');
 const categories = ref([]);
+const galleryImages = ref([]);
+
+const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const ALLOWED_EXT_RE = /\.(jpe?g|png|webp)$/i;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 const form = reactive({
   name: '',
@@ -208,7 +254,7 @@ const form = reactive({
   est_retail_price: '',
   social_price: false,
   location: '',
-  primary_image: '/images/products/product-placeholder.png',
+  primary_image: '',
   rules: ''
 });
 
@@ -235,39 +281,122 @@ async function loadProductData() {
     form.est_retail_price = p.est_retail_price;
     form.social_price = p.social_price;
     form.location = p.location;
-    form.primary_image = p.primary_image || (p.images?.[0]?.image_url);
+    const loadedImgs = Array.isArray(p.images) && p.images.length > 0
+      ? p.images.map((img) => img.image_url).filter(Boolean)
+      : (p.primary_image ? [p.primary_image] : []);
+    galleryImages.value = [...new Set(loadedImgs)];
+    form.primary_image = galleryImages.value[0] || '';
     form.rules = p.rules;
   } catch (e) {
     toast.error('Gagal memuat data produk.');
-    router.push('/dashboard/owner');
+    router.push('/dashboard/owner/products');
   }
 }
 
+function validateFile(file) {
+  const mimeOk = ALLOWED_TYPES.includes((file.type || '').toLowerCase());
+  const extOk = ALLOWED_EXT_RE.test(file.name || '');
+  if (!mimeOk && !extOk) {
+    return `File '${file.name}' tidak valid. Gunakan format JPG, JPEG, PNG, atau WEBP.`;
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return `File '${file.name}' melebihi batas ukuran maksimal 5 MB.`;
+  }
+  return '';
+}
+
 async function handleFileUpload(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
+  const files = Array.from(event.target.files || []);
+  event.target.value = '';
+  if (files.length === 0) return;
+
+  uploadErrorMsg.value = '';
+  const remainingSlots = Math.max(0, 6 - galleryImages.value.length);
+  if (remainingSlots === 0) {
+    uploadErrorMsg.value = 'Maksimal 6 foto per produk. Hapus salah satu foto terlebih dahulu.';
+    toast.error(uploadErrorMsg.value);
+    return;
+  }
+
+  const filesToUpload = files.slice(0, remainingSlots);
+  for (const f of filesToUpload) {
+    const err = validateFile(f);
+    if (err) {
+      uploadErrorMsg.value = err;
+      toast.error(err);
+      return;
+    }
+  }
+
   uploadingImage.value = true;
-  imageError.value = false;
   try {
-    const res = await api.uploads.uploadImage(file);
-    form.primary_image = res.url;
-    toast.success('Foto barang berhasil diunggah!');
+    const res = filesToUpload.length > 1
+      ? await api.uploads.uploadImages(filesToUpload, 'products')
+      : await api.uploads.uploadImage(filesToUpload[0], 'products');
+
+    const newUrls = res.urls || (res.url ? [res.url] : []);
+    for (const u of newUrls) {
+      if (u && !galleryImages.value.includes(u)) {
+        galleryImages.value.push(u);
+      }
+    }
+    form.primary_image = galleryImages.value[0] || '';
+    toast.success(`${newUrls.length} foto barang berhasil diunggah!`);
   } catch (e) {
-    toast.error(e.message || 'Gagal mengunggah foto.');
+    uploadErrorMsg.value = e.message || 'Gagal mengunggah foto barang.';
+    toast.error(uploadErrorMsg.value);
   } finally {
     uploadingImage.value = false;
   }
 }
 
+function addManualImage() {
+  const url = manualImageInput.value.trim();
+  uploadErrorMsg.value = '';
+  if (!url) return;
+  if (galleryImages.value.length >= 6) {
+    uploadErrorMsg.value = 'Maksimal 6 foto per produk.';
+    return;
+  }
+  if (!galleryImages.value.includes(url)) {
+    galleryImages.value.push(url);
+    form.primary_image = galleryImages.value[0];
+  }
+  manualImageInput.value = '';
+}
+
+function setPrimaryImage(idx) {
+  if (idx <= 0 || idx >= galleryImages.value.length) return;
+  const chosen = galleryImages.value.splice(idx, 1)[0];
+  galleryImages.value.unshift(chosen);
+  form.primary_image = galleryImages.value[0];
+}
+
+function removeImage(idx) {
+  galleryImages.value.splice(idx, 1);
+  form.primary_image = galleryImages.value[0] || '';
+}
+
 async function handleSubmit() {
+  if (galleryImages.value.length === 0 && !form.primary_image.trim()) {
+    uploadErrorMsg.value = 'Unggah atau masukkan minimal 1 foto barang sebelum menyimpan.';
+    toast.error(uploadErrorMsg.value);
+    return;
+  }
+
   submitting.value = true;
   try {
+    const finalImages = galleryImages.value.length > 0
+      ? galleryImages.value
+      : [form.primary_image.trim()];
+
     const payload = {
       ...form,
+      primary_image: finalImages[0],
       price_per_day: parseFloat(form.price_per_day),
       deposit_amount: parseFloat(form.deposit_amount || 0),
       est_retail_price: parseFloat(form.est_retail_price || 0),
-      images: [form.primary_image]
+      images: finalImages
     };
 
     if (isEdit.value) {
@@ -418,11 +547,80 @@ onMounted(async () => {
 }
 
 .preview-img {
-  width: 140px;
-  height: 100px;
-  border-radius: 8px;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
   object-fit: cover;
   border: 1px solid var(--border);
+  display: block;
+}
+
+.url-add-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.url-add-row .form-input {
+  flex: 1;
+}
+
+.upload-error-msg {
+  margin-top: 6px;
+  font-size: 0.82rem;
+}
+
+.gallery-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.preview-tile {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px;
+  background: var(--alabaster);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preview-media {
+  position: relative;
+}
+
+.primary-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+
+.preview-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.mini-action-btn {
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.mini-action-btn.danger {
+  color: var(--danger);
 }
 
 .form-actions {
