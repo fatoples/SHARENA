@@ -100,14 +100,13 @@ import { useToastStore } from '../../stores/toast';
 import { api } from '../../services/api';
 import ConfirmModal from '../../components/ConfirmModal.vue';
 import { getProductImageUrl, handleImgError } from '../../utils/media';
+import { formatRupiah } from '../../utils/formatters';
 
 const toast = useToastStore();
 const loading = ref(true);
 const products = ref([]);
 const reviews = ref([]);
 const confirmModal = reactive({ show: false, review: null, loading: false });
-
-function formatRupiah(val) { return Number(val || 0).toLocaleString('id-ID'); }
 
 async function toggleProduct(p) {
   const next = p.status === 'active' ? 'inactive' : 'active';

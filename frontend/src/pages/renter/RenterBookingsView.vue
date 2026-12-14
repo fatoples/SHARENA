@@ -76,6 +76,7 @@ import { useToastStore } from '../../stores/toast';
 import { api } from '../../services/api';
 import ConfirmModal from '../../components/ConfirmModal.vue';
 import { getProductImageUrl, handleImgError } from '../../utils/media';
+import { formatRupiah, formatDate, formatBookingStatus as formatStatus } from '../../utils/formatters';
 
 const toast = useToastStore();
 const bookings = ref([]);
@@ -98,17 +99,6 @@ const filteredBookings = computed(() => {
   }
   return bookings.value.filter(b => b.status === selectedStatus.value);
 });
-
-function formatRupiah(val) { return Number(val || 0).toLocaleString('id-ID'); }
-function formatDate(d) { return d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
-function formatStatus(st) {
-  const map = {
-    pending: 'Menunggu Persetujuan', approved: 'Disetujui', rejected: 'Ditolak',
-    awaiting_payment: 'Menunggu Pembayaran', paid: 'Sudah Dibayar', ongoing: 'Sedang Berjalan',
-    return_requested: 'Pengembalian Diajukan', completed: 'Selesai', cancelled: 'Dibatalkan', disputed: 'Sengketa'
-  };
-  return map[st] || st;
-}
 
 function askCancel(b) { confirmModal.booking = b; confirmModal.show = true; }
 

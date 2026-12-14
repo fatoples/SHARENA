@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { query } = require('../config/db');
+const { primaryProductImageSql } = require('../utils/sqlFragments');
 
 async function getProfile(req, res, next) {
   try {
@@ -79,10 +80,7 @@ async function getPublicOwnerProfile(req, res, next) {
       `SELECT p.*, c.name AS category_name, c.slug AS category_slug,
               u.full_name AS owner_name, u.profile_photo AS owner_photo,
               u.verification_status AS owner_verification,
-              COALESCE(
-                (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-                '/images/products/product-placeholder.png'
-              ) AS primary_image,
+              ${primaryProductImageSql('p', 'primary_image')},
               COALESCE(ROUND(AVG(r.rating), 1), 0) AS avg_rating,
               COUNT(r.id)::int AS review_count
        FROM products p

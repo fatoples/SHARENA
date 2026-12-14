@@ -87,6 +87,7 @@ import { useAuthStore } from '../stores/auth';
 import { useToastStore } from '../stores/toast';
 import { useTilt3D } from '../composables/useTilt3D';
 import { getProductImageUrl, handleImgError } from '../utils/media';
+import { formatRupiah } from '../utils/formatters';
 
 const props = defineProps({
   product: {
@@ -108,10 +109,6 @@ const { targetRef, tiltStyle, onMouseMove, onMouseLeave } = useTilt3D({
 });
 
 const isFav = computed(() => favStore.isFavorite(props.product.id));
-
-function formatRupiah(val) {
-  return Number(val || 0).toLocaleString('id-ID');
-}
 
 function goToDetail() {
   router.push(`/product/${props.product.slug || props.product.id}`);

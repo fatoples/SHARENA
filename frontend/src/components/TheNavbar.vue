@@ -145,11 +145,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue';
+import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import { useToastStore } from '../stores/toast';
-import { api } from '../services/api';
 import { getAvatarUrl, getDefaultAvatar, handleImgError } from '../utils/media';
 
 const auth = useAuthStore();
@@ -159,7 +158,6 @@ const route = useRoute();
 
 const isMenuOpen = ref(false);
 const mobileMenuOpen = ref(false);
-const unreadCount = ref(0);
 
 const publicNavItems = [
   { to: '/', label: 'Home', exact: true },
@@ -217,24 +215,10 @@ function onNavLeave(key) {
   };
 }
 
-async function fetchUnreadNotifications() {
-  if (!auth.isAuthenticated || auth.role === 'ADMIN') {
-    unreadCount.value = 0;
-    return;
-  }
-  try {
-    const res = await api.notifications.getAll();
-    unreadCount.value = res.unread_count || 0;
-  } catch (e) {
-    // Ignore polling failure silently
-  }
-}
-
 async function handleLogout() {
   isMenuOpen.value = false;
   mobileMenuOpen.value = false;
   await auth.logout();
-  unreadCount.value = 0;
   toast.info('Anda telah berhasil keluar.');
   router.push('/');
 }
@@ -243,25 +227,16 @@ function closeDropdown() {
   isMenuOpen.value = false;
 }
 
-watch(() => auth.isAuthenticated, (val) => {
-  if (val) fetchUnreadNotifications();
-  else unreadCount.value = 0;
-});
-
 onMounted(() => {
   const fine = window.matchMedia('(pointer: fine)').matches;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   finePointerEnabled = fine && !reduced;
 
   window.addEventListener('click', closeDropdown);
-  if (auth.isAuthenticated) {
-    fetchUnreadNotifications();
-  }
-  const interval = setInterval(fetchUnreadNotifications, 30000);
-  onBeforeUnmount(() => {
-    window.removeEventListener('click', closeDropdown);
-    clearInterval(interval);
-  });
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('click', closeDropdown);
 });
 </script>
 

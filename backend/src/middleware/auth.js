@@ -1,8 +1,6 @@
 const jwt = require('jsonwebtoken');
-require('dotenv').config();
+const { JWT_SECRET } = require('../config/env');
 const { query } = require('../config/db');
-
-const JWT_SECRET = process.env.JWT_SECRET || 'sharena_super_secret_jwt_key_2026_dev_academic';
 
 async function authenticate(req, res, next) {
   const authHeader = req.headers.authorization;

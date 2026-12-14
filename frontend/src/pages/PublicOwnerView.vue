@@ -82,17 +82,13 @@ import { useRoute } from 'vue-router';
 import { api } from '../services/api';
 import ProductCard from '../components/ProductCard.vue';
 import { getAvatarUrl, getDefaultAvatar, handleImgError } from '../utils/media';
+import { formatDate } from '../utils/formatters';
 
 const route = useRoute();
 const owner = ref(null);
 const products = ref([]);
 const reviews = ref([]);
 const loading = ref(true);
-
-function formatDate(dateStr) {
-  if (!dateStr) return '';
-  return new Date(dateStr).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-}
 
 onMounted(async () => {
   try {

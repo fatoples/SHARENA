@@ -1,4 +1,5 @@
 const { query } = require('../config/db');
+const { primaryProductImageSql } = require('../utils/sqlFragments');
 
 async function getOwnerDashboard(req, res, next) {
   try {
@@ -79,10 +80,7 @@ async function getOwnerProducts(req, res, next) {
       SELECT
         p.*,
         c.name AS category_name,
-        COALESCE(
-          (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          '/images/products/product-placeholder.png'
-        ) AS primary_image,
+        ${primaryProductImageSql('p', 'primary_image')},
         COALESCE(ROUND(AVG(r.rating), 1), 0) AS avg_rating,
         COUNT(DISTINCT r.id)::int AS review_count,
         COUNT(DISTINCT b.id)::int AS total_rentals
@@ -116,10 +114,7 @@ async function getOwnerBookings(req, res, next) {
       SELECT
         b.*,
         p.name AS product_name, p.slug AS product_slug,
-        COALESCE(
-          (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          '/images/products/product-placeholder.png'
-        ) AS product_image,
+        ${primaryProductImageSql('p', 'product_image')},
         u_renter.full_name AS renter_name, u_renter.email AS renter_email,
         u_renter.phone AS renter_phone, u_renter.profile_photo AS renter_photo
       FROM bookings b

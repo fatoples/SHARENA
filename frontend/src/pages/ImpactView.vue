@@ -122,6 +122,7 @@
 import { ref, onMounted } from 'vue';
 import { api } from '../services/api';
 import ProductCard from '../components/ProductCard.vue';
+import { formatRupiah } from '../utils/formatters';
 
 const stats = ref(null);
 
@@ -136,10 +137,6 @@ const sampleCalculatorItems = [
 
 const calcItem = ref(sampleCalculatorItems[0]);
 const calcDays = ref(3);
-
-function formatRupiah(val) {
-  return Number(val || 0).toLocaleString('id-ID');
-}
 
 async function loadImpact() {
   try {

@@ -39,12 +39,10 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { api } from '../../services/api';
+import { formatRupiah, formatDate } from '../../utils/formatters';
 
 const loading = ref(true);
 const bookings = ref([]);
-
-function formatRupiah(val) { return Number(val || 0).toLocaleString('id-ID'); }
-function formatDate(d) { return d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : ''; }
 
 onMounted(async () => {
   try {

@@ -29,13 +29,10 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { api } from '../../services/api';
+import { formatDateTime as formatDate } from '../../utils/formatters';
 
 const loading = ref(true);
 const logs = ref([]);
-
-function formatDate(d) {
-  return d ? new Date(d).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-}
 
 onMounted(async () => {
   try {

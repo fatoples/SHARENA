@@ -77,6 +77,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useAuthStore } from '../stores/auth';
 import { useNotificationStore } from '../stores/notifications';
 import { useToastStore } from '../stores/toast';
+import { formatDateTime as formatDate } from '../utils/formatters';
 
 const auth = useAuthStore();
 const notifStore = useNotificationStore();
@@ -89,17 +90,6 @@ const roleBase = computed(() => {
   if (auth.role === 'OWNER') return '/dashboard/owner';
   return '/dashboard/renter';
 });
-
-function formatDate(dateStr) {
-  if (!dateStr) return '';
-  return new Date(dateStr).toLocaleString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
 
 function resolvedActionUrl(url) {
   if (!url) return null;

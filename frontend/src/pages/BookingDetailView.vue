@@ -511,6 +511,7 @@ import { useAuthStore } from '../stores/auth';
 import { useToastStore } from '../stores/toast';
 import ConfirmModal from '../components/ConfirmModal.vue';
 import { getAvatarUrl, getDefaultAvatar, getProductImageUrl, handleImgError } from '../utils/media';
+import { formatRupiah, formatDate, formatDateTime } from '../utils/formatters';
 
 const route = useRoute();
 const auth = useAuthStore();
@@ -571,30 +572,6 @@ function isStepDone(stepKey) {
   const currentIdx = stepOrder.indexOf(booking.value.status);
   const targetIdx = stepOrder.indexOf(stepKey);
   return currentIdx >= targetIdx && currentIdx !== -1;
-}
-
-function formatRupiah(val) {
-  return Number(val || 0).toLocaleString('id-ID');
-}
-
-function formatDate(dateStr) {
-  if (!dateStr) return '';
-  return new Date(dateStr).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  });
-}
-
-function formatDateTime(dateStr) {
-  if (!dateStr) return '';
-  return new Date(dateStr).toLocaleString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
 }
 
 async function handlePhotoUpload(event, target) {

@@ -282,6 +282,7 @@ import { useAuthStore } from '../stores/auth';
 import { useToastStore } from '../stores/toast';
 import { useTilt3D } from '../composables/useTilt3D';
 import { getAvatarUrl, getDefaultAvatar, getProductImageUrl, handleImgError } from '../utils/media';
+import { formatRupiah, formatDate } from '../utils/formatters';
 
 const route = useRoute();
 const router = useRouter();
@@ -309,19 +310,6 @@ const bookingForm = reactive({
   endDate: '',
   notes: ''
 });
-
-function formatRupiah(val) {
-  return Number(val || 0).toLocaleString('id-ID');
-}
-
-function formatDate(dateStr) {
-  if (!dateStr) return '';
-  return new Date(dateStr).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  });
-}
 
 const dateCollisionWarning = computed(() => {
   if (!bookingForm.startDate || !bookingForm.endDate || !product.value?.booked_dates) {

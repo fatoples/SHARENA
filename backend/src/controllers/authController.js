@@ -105,17 +105,18 @@ async function login(req, res, next) {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({
         success: false,
         message: 'Email dan password wajib diisi.'
       });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
     const userRes = await query(
       `SELECT id, full_name, email, phone, password_hash, role, verification_status, is_active, profile_photo, bio
-       FROM users WHERE email = $1`,
-      [email.toLowerCase().trim()]
+       FROM users WHERE LOWER(TRIM(email)) = $1`,
+      [normalizedEmail]
     );
 
     if (userRes.rows.length === 0) {
@@ -132,6 +133,14 @@ async function login(req, res, next) {
         message: 'Akun Anda telah dinonaktifkan oleh administrator.'
       });
     }
+
+    if (!user.password_hash) {
+      return res.status(401).json({
+        success: false,
+        message: 'Email atau password salah.'
+      });
+    }
+
     const passwordMatch = await bcrypt.compare(password, user.password_hash);
     if (!passwordMatch) {
       return res.status(401).json({

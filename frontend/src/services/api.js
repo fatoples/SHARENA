@@ -1,22 +1,33 @@
 const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 const BASE_URL = `${API_ORIGIN}/api`;
 
-async function request(endpoint, options = {}) {
-  const token = localStorage.getItem('sharena_token');
-  const headers = {
-    'Content-Type': 'application/json',
-    ...(options.headers || {})
-  };
+function toQuery(params = {}) {
+  const q = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== '') {
+      q.append(k, v);
+    }
+  });
+  const str = q.toString();
+  return str ? `?${str}` : '';
+}
 
+function getAuthHeaders(extra = {}) {
+  const token = localStorage.getItem('sharena_token');
+  const headers = { ...extra };
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
+  return headers;
+}
 
-  const config = {
-    ...options,
-    headers
-  };
+async function request(endpoint, options = {}) {
+  const headers = getAuthHeaders({
+    'Content-Type': 'application/json',
+    ...(options.headers || {})
+  });
 
+  const config = { ...options, headers };
   if (config.body && typeof config.body === 'object') {
     config.body = JSON.stringify(config.body);
   }
@@ -26,7 +37,7 @@ async function request(endpoint, options = {}) {
 
   if (!response.ok) {
     if (response.status === 401) {
-      // If token expired or unauthorized on private endpoint
+      const token = localStorage.getItem('sharena_token');
       if (token && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/register')) {
         localStorage.removeItem('sharena_token');
         localStorage.removeItem('sharena_user');
@@ -41,8 +52,22 @@ async function request(endpoint, options = {}) {
   return data;
 }
 
+async function uploadFormData(endpoint, formData, fallbackMsg) {
+  const response = await fetch(`${BASE_URL}${endpoint}`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: formData
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.message || fallbackMsg);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
 export const api = {
-  // Auth
   auth: {
     register: (body) => request('/auth/register', { method: 'POST', body }),
     login: (body) => request('/auth/login', { method: 'POST', body }),
@@ -50,7 +75,6 @@ export const api = {
     me: () => request('/auth/me')
   },
 
-  // Users
   users: {
     getProfile: () => request('/users/profile'),
     updateProfile: (body) => request('/users/profile', { method: 'PUT', body }),
@@ -58,20 +82,12 @@ export const api = {
     getPublicProfile: (id) => request(`/users/${id}/public`)
   },
 
-  // Categories
   categories: {
     getAll: () => request('/categories')
   },
 
-  // Products
   products: {
-    getAll: (params = {}) => {
-      const q = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') q.append(k, v);
-      });
-      return request(`/products?${q.toString()}`);
-    },
+    getAll: (params = {}) => request(`/products${toQuery(params)}`),
     getById: (id) => request(`/products/${id}`),
     getReviews: (id) => request(`/products/${id}/reviews`),
     create: (body) => request('/products', { method: 'POST', body }),
@@ -79,15 +95,8 @@ export const api = {
     delete: (id) => request(`/products/${id}`, { method: 'DELETE' })
   },
 
-  // Bookings
   bookings: {
-    getAll: (params = {}) => {
-      const q = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') q.append(k, v);
-      });
-      return request(`/bookings?${q.toString()}`);
-    },
+    getAll: (params = {}) => request(`/bookings${toQuery(params)}`),
     getById: (id) => request(`/bookings/${id}`),
     create: (body) => request('/bookings', { method: 'POST', body }),
     updateStatus: (id, body) => request(`/bookings/${id}/status`, { method: 'PATCH', body }),
@@ -95,115 +104,64 @@ export const api = {
     fileDispute: (id, body) => request(`/bookings/${id}/dispute`, { method: 'POST', body })
   },
 
-  // Payments
   payments: {
     simulate: (body) => request('/payments/simulate', { method: 'POST', body }),
     getHistory: () => request('/payments/history')
   },
 
-  // Reviews
   reviews: {
     create: (body) => request('/reviews', { method: 'POST', body }),
     getMy: () => request('/reviews/my')
   },
 
-  // Uploads
   uploads: {
-    uploadImage: async (file, folder = 'products') => {
-      const token = localStorage.getItem('sharena_token');
+    uploadImage: (file, folder = 'products') => {
       const formData = new FormData();
       formData.append('image', file);
-      const headers = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      const response = await fetch(`${BASE_URL}/uploads?folder=${encodeURIComponent(folder)}`, {
-        method: 'POST',
-        headers,
-        body: formData
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const error = new Error(data.message || 'Gagal mengunggah gambar.');
-        error.status = response.status;
-        throw error;
-      }
-      return data;
+      return uploadFormData(
+        `/uploads${toQuery({ folder })}`,
+        formData,
+        'Gagal mengunggah gambar.'
+      );
     },
-    uploadImages: async (files, folder = 'products') => {
-      const token = localStorage.getItem('sharena_token');
+    uploadImages: (files, folder = 'products') => {
       const formData = new FormData();
       Array.from(files).forEach((file) => formData.append('images', file));
-      const headers = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      const response = await fetch(`${BASE_URL}/uploads/multiple?folder=${encodeURIComponent(folder)}`, {
-        method: 'POST',
-        headers,
-        body: formData
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const error = new Error(data.message || 'Gagal mengunggah beberapa gambar.');
-        error.status = response.status;
-        throw error;
-      }
-      return data;
+      return uploadFormData(
+        `/uploads/multiple${toQuery({ folder })}`,
+        formData,
+        'Gagal mengunggah beberapa gambar.'
+      );
     }
   },
 
-  // Favorites
   favorites: {
     getAll: () => request('/favorites'),
     add: (productId) => request('/favorites', { method: 'POST', body: { product_id: productId } }),
     remove: (productId) => request(`/favorites/${productId}`, { method: 'DELETE' })
   },
 
-  // Notifications
   notifications: {
     getAll: () => request('/notifications'),
     markAsRead: (id) => request(`/notifications/${id}/read`, { method: 'PATCH' }),
     markAllAsRead: () => request('/notifications/read-all', { method: 'PATCH' })
   },
 
-  // Owner
   owner: {
     getDashboard: () => request('/owner/dashboard'),
     getProducts: () => request('/owner/products'),
-    getBookings: (params = {}) => {
-      const q = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') q.append(k, v);
-      });
-      return request(`/owner/bookings?${q.toString()}`);
-    },
+    getBookings: (params = {}) => request(`/owner/bookings${toQuery(params)}`),
     getRevenue: () => request('/owner/revenue'),
     getReviews: () => request('/owner/reviews')
   },
 
-  // Admin
   admin: {
     getDashboard: () => request('/admin/dashboard'),
-    getUsers: (params = {}) => {
-      const q = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') q.append(k, v);
-      });
-      return request(`/admin/users?${q.toString()}`);
-    },
+    getUsers: (params = {}) => request(`/admin/users${toQuery(params)}`),
     updateUserStatus: (id, body) => request(`/admin/users/${id}/status`, { method: 'PATCH', body }),
-    getProducts: (params = {}) => {
-      const q = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') q.append(k, v);
-      });
-      return request(`/admin/products?${q.toString()}`);
-    },
+    getProducts: (params = {}) => request(`/admin/products${toQuery(params)}`),
     updateProductStatus: (id, body) => request(`/admin/products/${id}/status`, { method: 'PATCH', body }),
-    getBookings: (params = {}) => {
-      const q = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') q.append(k, v);
-      });
-      return request(`/admin/bookings?${q.toString()}`);
-    },
+    getBookings: (params = {}) => request(`/admin/bookings${toQuery(params)}`),
     getDisputes: () => request('/admin/disputes'),
     resolveDispute: (id, body) => request(`/admin/disputes/${id}`, { method: 'PATCH', body }),
     getCategories: () => request('/admin/categories'),
@@ -213,22 +171,11 @@ export const api = {
     getReviews: () => request('/admin/reviews'),
     deleteReview: (id) => request(`/admin/reviews/${id}`, { method: 'DELETE' }),
     getLogs: () => request('/admin/logs'),
-    getAnalytics: (params = {}) => {
-      const q = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') q.append(k, v);
-      });
-      return request(`/admin/analytics?${q.toString()}`);
-    },
+    getAnalytics: (params = {}) => request(`/admin/analytics${toQuery(params)}`),
     exportAnalytics: async (params = {}) => {
-      const q = new URLSearchParams();
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && v !== '') q.append(k, v);
+      const response = await fetch(`${BASE_URL}/admin/analytics/export${toQuery(params)}`, {
+        headers: getAuthHeaders()
       });
-      const token = localStorage.getItem('sharena_token');
-      const headers = {};
-      if (token) headers['Authorization'] = `Bearer ${token}`;
-      const response = await fetch(`${BASE_URL}/admin/analytics/export?${q.toString()}`, { headers });
       if (!response.ok) {
         throw new Error(`Gagal mengekspor laporan (${response.status})`);
       }
@@ -236,7 +183,6 @@ export const api = {
     }
   },
 
-  // Impact
   impact: {
     getStats: () => request('/impact')
   }

@@ -2,6 +2,7 @@ const { query, pool } = require('../config/db');
 const { createNotification } = require('../services/notificationService');
 const { getAdminAnalyticsData } = require('../services/adminAnalyticsService');
 const { generateAnalyticsCsv, generateAnalyticsPdfBuffer } = require('../utils/pdfReport');
+const { primaryProductImageSql, parsePagination, buildPaginationMeta, slugifyText } = require('../utils/sqlFragments');
 
 async function getAdminDashboard(req, res, next) {
   try {
@@ -69,10 +70,8 @@ async function getAdminDashboard(req, res, next) {
 
 async function getAdminUsers(req, res, next) {
   try {
-    const { role, verification_status, search, page = 1, limit = 20 } = req.query;
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.max(1, Math.min(50, parseInt(limit, 10) || 20));
-    const offset = (pageNum - 1) * limitNum;
+    const { role, verification_status, search } = req.query;
+    const { pageNum, limitNum, offset } = parsePagination(req.query, 20, 50);
 
     const conditions = [];
     const params = [];
@@ -112,12 +111,7 @@ async function getAdminUsers(req, res, next) {
     res.json({
       success: true,
       data: result.rows,
-      pagination: {
-        total,
-        page: pageNum,
-        limit: limitNum,
-        total_pages: Math.ceil(total / limitNum)
-      }
+      pagination: buildPaginationMeta(total, pageNum, limitNum)
     });
   } catch (error) {
     next(error);
@@ -194,10 +188,8 @@ async function updateUserStatus(req, res, next) {
 
 async function getAdminProducts(req, res, next) {
   try {
-    const { category, status, search, page = 1, limit = 20 } = req.query;
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.max(1, Math.min(50, parseInt(limit, 10) || 20));
-    const offset = (pageNum - 1) * limitNum;
+    const { category, status, search } = req.query;
+    const { pageNum, limitNum, offset } = parsePagination(req.query, 20, 50);
 
     const conditions = [];
     const params = [];
@@ -233,10 +225,7 @@ async function getAdminProducts(req, res, next) {
         p.*,
         c.name AS category_name,
         u.full_name AS owner_name, u.email AS owner_email,
-        COALESCE(
-          (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          '/images/products/product-placeholder.png'
-        ) AS primary_image,
+        ${primaryProductImageSql('p', 'primary_image')},
         COALESCE(ROUND(AVG(r.rating), 1), 0) AS avg_rating
       FROM products p
       JOIN categories c ON p.category_id = c.id
@@ -253,12 +242,7 @@ async function getAdminProducts(req, res, next) {
     res.json({
       success: true,
       data: result.rows,
-      pagination: {
-        total,
-        page: pageNum,
-        limit: limitNum,
-        total_pages: Math.ceil(total / limitNum)
-      }
+      pagination: buildPaginationMeta(total, pageNum, limitNum)
     });
   } catch (error) {
     next(error);
@@ -318,10 +302,8 @@ async function updateProductStatus(req, res, next) {
 
 async function getAdminBookings(req, res, next) {
   try {
-    const { status, page = 1, limit = 20 } = req.query;
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.max(1, Math.min(50, parseInt(limit, 10) || 20));
-    const offset = (pageNum - 1) * limitNum;
+    const { status } = req.query;
+    const { pageNum, limitNum, offset } = parsePagination(req.query, 20, 50);
 
     const conditions = [];
     const params = [];
@@ -356,12 +338,7 @@ async function getAdminBookings(req, res, next) {
     res.json({
       success: true,
       data: result.rows,
-      pagination: {
-        total,
-        page: pageNum,
-        limit: limitNum,
-        total_pages: Math.ceil(total / limitNum)
-      }
+      pagination: buildPaginationMeta(total, pageNum, limitNum)
     });
   } catch (error) {
     next(error);
@@ -500,12 +477,7 @@ async function createCategory(req, res, next) {
     if (!name || !name.trim()) {
       return res.status(400).json({ success: false, message: 'Nama kategori wajib diisi.' });
     }
-    const slug = name
-      .toLowerCase()
-      .trim()
-      .replace(/\s+/g, '-')
-      .replace(/[^\w\-]+/g, '')
-      .replace(/\-\-+/g, '-');
+    const slug = slugifyText(name);
 
     await client.query('BEGIN');
     const insertRes = await client.query(

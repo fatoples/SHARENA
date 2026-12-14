@@ -1,4 +1,5 @@
 const { query } = require('../config/db');
+const { primaryProductImageSql } = require('../utils/sqlFragments');
 
 async function getFavorites(req, res, next) {
   try {
@@ -9,10 +10,7 @@ async function getFavorites(req, res, next) {
         p.condition, p.location, p.status, p.social_price,
         c.name AS category_name,
         u.full_name AS owner_name,
-        COALESCE(
-          (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          '/images/products/product-placeholder.png'
-        ) AS primary_image,
+        ${primaryProductImageSql('p', 'primary_image')},
         COALESCE(ROUND(AVG(r.rating), 1), 0) AS avg_rating,
         COUNT(r.id)::int AS review_count
       FROM favorites f

@@ -1,4 +1,5 @@
 const { query } = require('../config/db');
+const { primaryProductImageSql } = require('../utils/sqlFragments');
 
 async function getImpactStats(req, res, next) {
   try {
@@ -45,10 +46,7 @@ async function getImpactStats(req, res, next) {
          p.id, p.name, p.slug, p.price_per_day, p.location, p.est_retail_price,
          c.name AS category_name,
          u.full_name AS owner_name,
-         COALESCE(
-           (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-           '/images/products/product-placeholder.png'
-         ) AS primary_image
+         ${primaryProductImageSql('p', 'primary_image')}
        FROM products p
        JOIN categories c ON p.category_id = c.id
        JOIN users u ON p.owner_id = u.id

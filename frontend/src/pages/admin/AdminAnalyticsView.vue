@@ -630,6 +630,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { api } from '../../services/api';
 import { useToastStore } from '../../stores/toast';
+import { formatRupiah } from '../../utils/formatters';
 
 const toast = useToastStore();
 
@@ -682,10 +683,6 @@ const hoveredIdx = ref(null);
 const hoveredStatus = ref(null);
 const ownerSortMode = ref('bookings');
 const productSortMode = ref('bookings');
-
-function formatRupiah(val) {
-  return Math.round(Number(val || 0)).toLocaleString('id-ID');
-}
 
 function formatAxisVal(val, isMoney) {
   if (!isMoney) return String(Math.round(val));

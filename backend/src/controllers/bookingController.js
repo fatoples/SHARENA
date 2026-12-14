@@ -1,5 +1,6 @@
 const { query, pool } = require('../config/db');
 const { createNotification } = require('../services/notificationService');
+const { primaryProductImageSql, parsePagination, buildPaginationMeta } = require('../utils/sqlFragments');
 
 function generateBookingCode() {
   const now = new Date();
@@ -170,10 +171,8 @@ async function createBooking(req, res, next) {
 
 async function getBookings(req, res, next) {
   try {
-    const { role, status, page = 1, limit = 20 } = req.query;
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.max(1, Math.min(50, parseInt(limit, 10) || 20));
-    const offset = (pageNum - 1) * limitNum;
+    const { role, status } = req.query;
+    const { pageNum, limitNum, offset } = parsePagination(req.query, 20, 50);
 
     const conditions = [];
     const params = [];
@@ -210,10 +209,7 @@ async function getBookings(req, res, next) {
       SELECT
         b.*,
         p.name AS product_name, p.slug AS product_slug, p.location AS product_location,
-        COALESCE(
-          (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          '/images/products/product-placeholder.png'
-        ) AS product_image,
+        ${primaryProductImageSql('p', 'product_image')},
         u_renter.full_name AS renter_name, u_renter.email AS renter_email, u_renter.phone AS renter_phone,
         u_renter.profile_photo AS renter_photo,
         u_owner.full_name AS owner_name, u_owner.email AS owner_email, u_owner.phone AS owner_phone,
@@ -234,12 +230,7 @@ async function getBookings(req, res, next) {
     res.json({
       success: true,
       data: result.rows,
-      pagination: {
-        total,
-        page: pageNum,
-        limit: limitNum,
-        total_pages: Math.ceil(total / limitNum)
-      }
+      pagination: buildPaginationMeta(total, pageNum, limitNum)
     });
   } catch (error) {
     next(error);
@@ -255,10 +246,7 @@ async function getBookingById(req, res, next) {
         b.*,
         p.name AS product_name, p.slug AS product_slug, p.description AS product_description,
         p.location AS product_location, p.rules AS product_rules, p.condition AS product_condition,
-        COALESCE(
-          (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          '/images/products/product-placeholder.png'
-        ) AS product_image,
+        ${primaryProductImageSql('p', 'product_image')},
         u_renter.id AS renter_id, u_renter.full_name AS renter_name, u_renter.email AS renter_email,
         u_renter.phone AS renter_phone, u_renter.profile_photo AS renter_photo,
         u_owner.id AS owner_id, u_owner.full_name AS owner_name, u_owner.email AS owner_email,

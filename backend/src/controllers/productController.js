@@ -1,14 +1,11 @@
 const { query, pool } = require('../config/db');
-
-function slugify(text) {
-  return text
-    .toString()
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w\-]+/g, '')
-    .replace(/\-\-+/g, '-') + '-' + Date.now().toString().slice(-4);
-}
+const {
+  PRODUCT_PLACEHOLDER_IMAGE,
+  primaryProductImageSql,
+  parsePagination,
+  buildPaginationMeta,
+  slugifyText
+} = require('../utils/sqlFragments');
 
 async function getProducts(req, res, next) {
   try {
@@ -25,9 +22,7 @@ async function getProducts(req, res, next) {
       limit = 9
     } = req.query;
 
-    const pageNum = Math.max(1, parseInt(page, 10) || 1);
-    const limitNum = Math.max(1, Math.min(50, parseInt(limit, 10) || 9));
-    const offset = (pageNum - 1) * limitNum;
+    const { pageNum, limitNum, offset } = parsePagination(req.query, 9, 50);
 
     const conditions = ["p.status = 'active'"];
     const params = [];
@@ -71,9 +66,16 @@ async function getProducts(req, res, next) {
     }
 
     const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const parsedMinRating = min_rating !== undefined && min_rating !== '' ? parseFloat(min_rating) : NaN;
+    const hasMinRating = Number.isFinite(parsedMinRating);
+    let havingClause = '';
+    if (hasMinRating) {
+      params.push(parsedMinRating);
+      havingClause = `HAVING COALESCE(ROUND(AVG(r.rating), 1), 0) >= $${params.length}`;
+    }
 
     // Count total matching (accounts for min_rating HAVING filter if present)
-    const countSql = min_rating
+    const countSql = hasMinRating
       ? `
         SELECT COUNT(*)::int AS total FROM (
           SELECT p.id
@@ -82,7 +84,7 @@ async function getProducts(req, res, next) {
           LEFT JOIN reviews r ON p.id = r.product_id
           ${whereClause}
           GROUP BY p.id
-          HAVING COALESCE(ROUND(AVG(r.rating), 1), 0) >= ${parseFloat(min_rating)}
+          ${havingClause}
         ) filtered_products
       `
       : `
@@ -103,10 +105,7 @@ async function getProducts(req, res, next) {
         c.id AS category_id, c.name AS category_name, c.slug AS category_slug,
         u.id AS owner_id, u.full_name AS owner_name, u.profile_photo AS owner_photo,
         u.verification_status AS owner_verification,
-        COALESCE(
-          (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, id ASC LIMIT 1),
-          '/images/products/product-placeholder.png'
-        ) AS primary_image,
+        ${primaryProductImageSql('p', 'primary_image')},
         COALESCE(ROUND(AVG(r.rating), 1), 0) AS avg_rating,
         COUNT(r.id)::int AS review_count
       FROM products p
@@ -115,7 +114,7 @@ async function getProducts(req, res, next) {
       LEFT JOIN reviews r ON p.id = r.product_id
       ${whereClause}
       GROUP BY p.id, c.id, u.id
-      ${min_rating ? `HAVING COALESCE(ROUND(AVG(r.rating), 1), 0) >= ${parseFloat(min_rating)}` : ''}
+      ${havingClause}
       ORDER BY ${sortClause}
       LIMIT $${params.length + 1} OFFSET $${params.length + 2}
     `;
@@ -125,12 +124,7 @@ async function getProducts(req, res, next) {
     res.json({
       success: true,
       data: itemsResult.rows,
-      pagination: {
-        total,
-        page: pageNum,
-        limit: limitNum,
-        total_pages: Math.ceil(total / limitNum)
-      }
+      pagination: buildPaginationMeta(total, pageNum, limitNum)
     });
   } catch (error) {
     next(error);
@@ -176,7 +170,7 @@ async function getProductById(req, res, next) {
       [product.id]
     );
     product.images = imagesResult.rows;
-    product.primary_image = imagesResult.rows[0]?.image_url || '/images/products/product-placeholder.png';
+    product.primary_image = imagesResult.rows[0]?.image_url || PRODUCT_PLACEHOLDER_IMAGE;
 
     // Get reviews
     const reviewsResult = await query(
@@ -245,7 +239,7 @@ async function createProduct(req, res, next) {
       });
     }
 
-    const slug = slugify(name);
+    const slug = slugifyText(name, true);
 
     await client.query('BEGIN');
 
@@ -280,7 +274,7 @@ async function createProduct(req, res, next) {
       : [];
     const imageList = cleanedImages.length > 0
       ? cleanedImages
-      : ['/images/products/product-placeholder.png'];
+      : [PRODUCT_PLACEHOLDER_IMAGE];
 
     for (let i = 0; i < imageList.length; i++) {
       await client.query(

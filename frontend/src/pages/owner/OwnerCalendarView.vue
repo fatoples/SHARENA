@@ -41,6 +41,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { api } from '../../services/api';
+import { formatDate, formatBookingStatus as formatStatus } from '../../utils/formatters';
 
 const loading = ref(true);
 const bookings = ref([]);
@@ -51,15 +52,6 @@ const scheduled = computed(() =>
     .slice()
     .sort((a, b) => new Date(a.start_date) - new Date(b.start_date))
 );
-
-function formatDate(d) { return d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
-function formatStatus(st) {
-  const map = {
-    approved: 'Disetujui', awaiting_payment: 'Menunggu Bayar', paid: 'Sudah Dibayar',
-    ongoing: 'Sedang Berjalan', return_requested: 'Pengembalian Diajukan'
-  };
-  return map[st] || st;
-}
 
 onMounted(async () => {
   try {

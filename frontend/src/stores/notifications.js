@@ -12,7 +12,8 @@ export const useNotificationStore = defineStore('notifications', {
   actions: {
     async fetchAll() {
       const auth = useAuthStore();
-      if (!auth.isAuthenticated) {
+      const token = localStorage.getItem('sharena_token');
+      if (!auth.isAuthenticated || !token) {
         this.items = [];
         this.unreadCount = 0;
         return;

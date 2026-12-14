@@ -94,6 +94,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { api } from '../../services/api';
+import { formatDate } from '../../utils/formatters';
 
 const loading = ref(true);
 const stats = ref({});
@@ -103,8 +104,6 @@ const bookings = ref([]);
 const attentionBookings = computed(() =>
   bookings.value.filter(b => ['pending', 'return_requested', 'disputed'].includes(b.status))
 );
-
-function formatDate(d) { return d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : ''; }
 
 onMounted(async () => {
   try {
