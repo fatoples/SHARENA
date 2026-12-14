@@ -1,141 +1,329 @@
+
 # 🌿 SHARENA — Peer-to-Peer Rental Marketplace
 
 > **"Share More, Own Less."**
 
-Platform digital penyewaan barang antar-individu (*peer-to-peer rental marketplace*) berbasis konsep **Sharing Economy** (ekonomi berbagi). SHARENA mempertemukan individu yang memiliki aset barang menganggur (*idle assets*) dengan individu yang membutuhkan barang tersebut untuk disewa dalam jangka waktu tertentu tanpa harus membeli baru.
+SHARENA merupakan platform digital penyewaan barang antarindividu (*Peer-to-Peer Rental Marketplace*) berbasis konsep **Sharing Economy (Ekonomi Berbagi)**. Platform ini mempertemukan individu yang memiliki aset atau barang yang jarang digunakan (*idle assets*) dengan individu yang membutuhkan barang tersebut untuk disewa dalam jangka waktu tertentu tanpa harus membeli barang baru.
+
+Melalui SHARENA, pemilik barang dapat memperoleh penghasilan tambahan dari aset yang dimiliki, sementara penyewa dapat menghemat pengeluaran dengan mengakses barang sesuai kebutuhan.
 
 ---
 
 ## 📌 Daftar Isi
-- [Tentang SHARENA](#-tentang-sharena)
-- [Tim Pengembang SHARENA](#-tim-pengembang-sharena)
-- [Nilai Ekonomi & Sosial](#-nilai-ekonomi--sosial)
-- [Fitur Utama](#-fitur-utama)
-- [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
-- [Struktur Folder](#-struktur-folder)
-- [Persyaratan Sistem](#-persyaratan-sistem)
-- [Akun Demo untuk Pengujian](#-akun-demo-untuk-pengujian)
-- [Panduan Instalasi & Menjalankan Website (Windows)](#-panduan-instalasi--menjalankan-website-windows)
-- [Sistem Transaksi & Status Booking](#-sistem-transaksi--status-booking)
-- [Dokumentasi REST API](#-dokumentasi-rest-api)
-- [Pengujian Sistem (Testing)](#-pengujian-sistem-testing)
-- [Troubleshooting](#-troubleshooting)
+
+1. [Tentang SHARENA](#-tentang-sharena)
+2. [Latar Belakang](#-latar-belakang)
+3. [Tujuan dan Manfaat](#-tujuan-dan-manfaat)
+4. [Tim Pengembang](#-tim-pengembang-sharena)
+5. [Pembagian Tugas dan Kontribusi](#-pembagian-tugas-dan-kontribusi-tim)
+6. [Fitur Utama](#-fitur-utama)
+7. [Teknologi](#-teknologi-yang-digunakan)
+8. [Arsitektur Sistem](#-arsitektur-sistem)
+9. [Struktur Folder](#-struktur-folder)
+10. [Persyaratan Sistem](#-persyaratan-sistem)
+11. [Instalasi dan Konfigurasi](#-instalasi-dan-konfigurasi)
+12. [Menjalankan Aplikasi](#-menjalankan-aplikasi)
+13. [Alur Transaksi](#-alur-transaksi-dan-status-booking)
+14. [Dokumentasi REST API](#-dokumentasi-rest-api)
+15. [Keamanan Sistem](#-keamanan-sistem)
+16. [Pengujian Sistem](#-pengujian-sistem)
+17. [Deployment](#-deployment)
+18. [Kontribusi Pengembangan](#-kontribusi-pengembangan)
+19. [Keterbatasan Sistem](#-keterbatasan-sistem)
+20. [Pengembangan Selanjutnya](#-pengembangan-selanjutnya)
 
 ---
 
 ## 📖 Tentang SHARENA
-SHARENA dikembangkan sebagai solusi cerdas mengatasi pemborosan finansial dan penumpukan barang konsumtif sekali pakai. Seringkali mahasiswa, pekerja, atau kreator konten membutuhkan peralatan mahal—seperti kamera sinema, drone, proyektor, tenda gunung, hingga mesin pembersih karpet—hanya untuk 2-3 hari. Melalui SHARENA, penyewa dapat menghemat hingga 90% pengeluaran, sementara pemilik barang memperoleh penghasilan tambahan pasif dari aset mereka.
 
-### Nilai Ekonomi & Sosial
-1. **Nilai Ekonomi:**
-   - Membantu pemilik memperoleh penghasilan tambahan (*passive income*).
-   - Membuka peluang usaha mikro dan komunitas persewaan lokal.
-   - Menghemat pengeluaran penyewa dibanding membeli unit baru.
-   - Mengoptimalkan utilisasi aset yang jarang digunakan.
-2. **Nilai Sosial & Lingkungan:**
-   - Mendorong budaya berbagi (*circular economy*).
-   - Menekan jejak karbon manufaktur dan timbulan limbah elektronik.
-   - **Tarif Sosial:** Pemilik dapat menawarkan subsidi harga sewa murah untuk keperluan tugas akademik mahasiswa, riset, atau kegiatan sosial kemanusiaan.
+SHARENA dikembangkan sebagai solusi digital untuk mengatasi pemborosan finansial dan penumpukan barang konsumtif yang hanya digunakan sesekali.
+
+Mahasiswa, pekerja, maupun kreator konten sering membutuhkan barang dengan harga relatif mahal, seperti kamera, drone, proyektor, tenda gunung, peralatan olahraga, dan mesin pembersih, hanya untuk penggunaan dalam waktu singkat.
+
+Melalui SHARENA, pengguna dapat menyewa barang sesuai kebutuhan tanpa harus membeli barang baru.
+
+Platform ini memiliki dua peran utama:
+
+- **Owner (Pemilik):** Individu yang menawarkan barang miliknya untuk disewakan.
+- **Renter (Penyewa):** Individu yang mencari dan menyewa barang dari pemilik.
+
+Selain kedua peran tersebut, terdapat **Administrator** yang bertugas mengawasi aktivitas dan pengelolaan platform.
+
+## 🎯 Latar Belakang
+
+Perkembangan teknologi digital membuka peluang baru dalam pemanfaatan aset melalui model bisnis ekonomi berbagi. Barang yang sebelumnya hanya digunakan oleh pemiliknya dapat dimanfaatkan oleh orang lain melalui sistem penyewaan berbasis platform digital.
+
+SHARENA hadir untuk memfasilitasi proses tersebut melalui sistem yang menyediakan katalog barang, pencarian, pemesanan, pembayaran simulasi, pengelolaan transaksi, serta pengawasan aktivitas pengguna.
+
+## 💡 Tujuan dan Manfaat
+
+### Nilai Ekonomi
+
+1. Membantu pemilik mendapatkan penghasilan tambahan dari barang yang dimiliki.
+2. Membuka peluang usaha mikro dan komunitas persewaan lokal.
+3. Membantu penyewa menghemat pengeluaran dibandingkan membeli barang baru.
+4. Meningkatkan pemanfaatan aset yang jarang digunakan.
+
+### Nilai Sosial dan Lingkungan
+
+1. Mendorong budaya berbagi dan penggunaan aset secara bersama.
+2. Mendukung konsep *Sharing Economy* dan *Circular Economy*.
+3. Membantu mengurangi kebutuhan pembelian barang baru secara berlebihan.
+4. Menyediakan konsep tarif sosial untuk mendukung kebutuhan akademik, penelitian, dan kegiatan sosial.
 
 ---
 
 ## 👥 Tim Pengembang SHARENA
 
-Website SHARENA dikembangkan oleh lima mahasiswa Program Studi Bisnis Digital:
+SHARENA dikembangkan oleh lima mahasiswa Program Studi Bisnis Digital.
 
-| Nama | NIM | Peran | Tanggung Jawab |
-|---|---|---|---|
-| **Sri Bintang Pamungkas** | `24367028` | Project Manager & Business Analyst | Menentukan konsep, tujuan, alur penggunaan, kebutuhan pengguna, pembagian tugas, dan koordinasi tim. |
-| **Ilda Hidayati** | `23367028` | UI/UX Designer & Frontend Developer | Merancang tampilan visual, warna, layout responsif, Landing Page, Explore, dan Detail Produk. |
-| **Fajar Kurnia** | `23367020` | Backend Developer | Mengembangkan autentikasi, RBAC, sistem penyewaan, transaksi, pembayaran simulasi, dan notifikasi. |
-| **Jullyanda Fajar Pratama** | `23367031` | Database Engineer & System Integration | Merancang dan mengelola skema PostgreSQL, relasi tabel, migrasi, seed data, dan integrasi sistem. |
-| **Yusma Diana** | `23367055` | QA Engineer & Frontend Developer | Membangun Dashboard (Renter, Owner, Admin), halaman Impact & Notifications, serta pengujian dan perbaikan bug. |
+| Nama | NIM | Posisi |
+|---|---|---|
+| Sri Bintang Pamungkas | 24367028 | Project Manager & Business Analyst |
+| Ilda Hidayati | 23367028 | UI/UX Designer & Frontend Developer |
+| Fajar Kurnia | 23367020 | Backend Developer |
+| Jullyanda Fajar Pratama | 23367031 | Database Engineer & System Integration |
+| Yusma Diana | 23367055 | QA Engineer & Frontend Developer |
+
+## 🧩 Pembagian Tugas dan Kontribusi Tim
+
+### 1. Sri Bintang Pamungkas
+**Project Manager & Business Analyst**
+
+Tanggung jawab:
+- Menentukan konsep dan tujuan pengembangan SHARENA.
+- Menganalisis kebutuhan pengguna dan kebutuhan sistem.
+- Menyusun alur penggunaan platform.
+- Mengatur pembagian tugas dan koordinasi tim.
+- Mendokumentasikan kebutuhan bisnis dan sistem.
+- Memantau perkembangan proyek.
+
+### 2. Ilda Hidayati
+**UI/UX Designer & Frontend Developer**
+
+Tanggung jawab:
+- Merancang tampilan visual dan pengalaman pengguna.
+- Menentukan layout, warna, dan konsistensi antarmuka.
+- Mengembangkan Landing Page.
+- Mengembangkan halaman Explore.
+- Mengembangkan halaman Detail Produk.
+- Memastikan tampilan responsif pada berbagai perangkat.
+
+### 3. Fajar Kurnia
+**Backend Developer**
+
+Tanggung jawab:
+- Mengembangkan REST API menggunakan Express.js.
+- Mengembangkan autentikasi dan otorisasi menggunakan JWT.
+- Mengimplementasikan Role-Based Access Control (RBAC).
+- Mengembangkan sistem booking dan transaksi.
+- Mengembangkan pembayaran simulasi.
+- Mengembangkan sistem notifikasi.
+- Menangani logika bisnis pada backend.
+
+### 4. Jullyanda Fajar Pratama
+**Database Engineer & System Integration**
+
+Tanggung jawab:
+- Merancang struktur database PostgreSQL.
+- Mengelola tabel dan relasi antartabel.
+- Mengembangkan dan mengelola database migration.
+- Menyiapkan seed data untuk kebutuhan pengujian.
+- Mengintegrasikan database dengan backend.
+- Mendukung integrasi frontend dan backend.
+- Memastikan konsistensi data sistem.
+
+### 5. Yusma Diana
+**QA Engineer & Frontend Developer**
+
+Tanggung jawab:
+- Mengembangkan Dashboard Renter.
+- Mengembangkan Dashboard Owner.
+- Mengembangkan Dashboard Admin.
+- Mengembangkan halaman Impact.
+- Mengembangkan halaman Notifications.
+- Melakukan pengujian fungsional sistem.
+- Mengidentifikasi dan memperbaiki bug.
+- Memastikan fitur berjalan sesuai kebutuhan.
 
 ---
 
 ## ✨ Fitur Utama
 
-### 1. 🏠 Landing Page (`/`)
-- **Hero Section:** Headline *"Barang yang Kamu Butuhkan, Tanpa Harus Membeli"*, subheadline, call-to-action, dan search bar interaktif dengan pemilih kategori.
-- **Kategori Unggulan:** 7 kategori barang (Kamera & Fotografi, Outdoor & Camping, Elektronik, Olahraga, Rumah Tangga, Event & Party, Produktivitas).
-- **Barang Populer:** Katalog produk dinamis langsung dari basis data PostgreSQL dengan filter instan (Semua, Tarif Sosial, Kamera, Outdoor).
-- **Cara Kerja:** Panduan 6 langkah transaksi yang transparan.
-- **Dampak Nyata:** Metrik ringkas penghematan penyewa dan pendapatan pemilik.
-- **Footer:** Navigasi lengkap, tautan bantuan, dan informasi lisensi.
+### 1. Landing Page (`/`)
 
-### 2. 🔍 Halaman Jelajah Barang (`/explore`)
-- Menampilkan seluruh katalog barang aktif dari database PostgreSQL.
-- **Pencarian Real-Time:** Berdasarkan nama barang atau deskripsi.
-- **Filter Multi-Kriteria:** Filter kategori, rentang harga min-max, lokasi/kota, rating bintang minimal, dan checkbox khusus *Tarif Sosial*.
-- **Sorting:** Harga terendah, harga tertinggi, terbaru, dan rating tertinggi.
-- **Pagination:** Pembagian halaman dinamis.
-- **Card Produk:** Menampilkan foto resolusi tinggi, nama, harga sewa per hari, deposit jaminan, lokasi, rating bintang, dan pemilik.
+- Hero Section dengan headline dan pencarian barang.
+- Kategori unggulan.
+- Katalog barang populer dari database.
+- Informasi cara kerja SHARENA.
+- Informasi dampak ekonomi.
+- Footer dan navigasi.
 
-### 3. 📦 Detail Produk & Form Booking (`/product/:id`)
-- Galeri foto interaktif dengan thumbnail strip.
-- Rincian kondisi barang (*Seperti Baru, Sangat Baik, Baik, Cukup*), aturan sewa, dan informasi pemilik terverifikasi.
-- Ulasan dan rating bintang dari transaksi sebelumnya.
-- **Form Booking Cerdas:**
-  - Pemilihan tanggal mulai dan selesai.
-  - Perhitungan otomatis durasi sewa, biaya sewa harian, deposit jaminan, dan total biaya.
-  - **Pencegahan Benturan Jadwal (*Collision Prevention*):** Sistem otomatis mendeteksi jika rentang tanggal yang dipilih bertabrakan dengan booking aktif lain dan menolaknya demi mencegah *double booking*.
-  - Perjanjian Sewa Digital SHARENA.
+### 2. Explore (`/explore`)
 
-### 4. 🎒 Dashboard Penyewa (`/dashboard/renter`)
-- Ringkasan statistik aktivitas (Total Transaksi, Menunggu Persetujuan, Rental Berjalan, Selesai).
-- Tab Transaksi Sewa dengan filter status lengkap (*Pending, Awaiting Payment, Paid, Ongoing, Completed*).
-- Tab Barang Favorit (*Wishlist*) yang terhubung ke database.
-- Akses cepat untuk melakukan pembayaran simulasi dan mengajukan pengembalian.
+- Menampilkan katalog barang aktif.
+- Pencarian berdasarkan nama dan deskripsi.
+- Filter kategori.
+- Filter rentang harga.
+- Filter lokasi.
+- Filter rating.
+- Filter tarif sosial.
+- Pengurutan berdasarkan harga, tanggal, dan rating.
+- Pagination.
+- Informasi pemilik dan detail barang.
 
-### 5. 🏪 Dashboard Pemilik Barang (`/dashboard/owner`)
-- Ringkasan pendapatan sewa (simulasi), jumlah barang aktif, booking masuk (*pending*), dan rating toko pemilik.
-- **Manajemen Booking Masuk:** Pemilik dapat langsung menyetujui (*Approve*) atau menolak (*Reject*) permohonan sewa.
-- **Manajemen Inventaris Barang:** Tambah barang baru (`/dashboard/owner/add-product`), edit informasi barang, ubah status aktif/nonaktif, dan hapus barang.
-- **Konfirmasi Transaksi:** Konfirmasi serah terima fisik unit (*Handover*) dan konfirmasi pengembalian (*Return Confirmation*).
-- **Riwayat Pendapatan:** Rincian transaksi nominal sewa masuk dan pencatatan deposit.
+### 3. Detail Produk (`/product/:id`)
 
-### 6. 📄 Halaman Detail Booking & Transaksi (`/booking/:id`)
-- Stepper status visual (*Pengajuan &rarr; Disetujui &rarr; Dibayar &rarr; Sewa Berjalan &rarr; Pengembalian &rarr; Selesai*).
-- Informasi lengkap identitas penyewa dan pemilik barang.
-- Rincian finansial (biaya sewa, deposit jaminan, status pengembalian deposit).
-- **Dokumentasi Foto Fisik:** Form upload/URL foto kondisi barang sebelum diserahkan dan saat dikembalikan untuk menjamin transparansi.
-- **Fitur Pengaduan Sengketa (*Dispute Resolution*):** Fasilitas bagi pengguna untuk melaporkan kendala ke admin.
-- **Ulasan & Rating:** Form penilaian bintang 1-5 dan testimoni setelah rental selesai.
+- Galeri foto barang.
+- Informasi kondisi barang.
+- Aturan penyewaan.
+- Informasi pemilik.
+- Rating dan ulasan.
+- Form booking dengan pemilihan tanggal.
+- Perhitungan biaya sewa dan deposit.
+- Pencegahan benturan jadwal (*Collision Prevention*).
+- Perjanjian sewa digital.
 
-### 7. 🛡️ Dashboard Administrator (`/admin`)
-- Ringkasan metrik platform: Total pengguna, pemilik, penyewa, total barang, total transaksi, GMV (*Gross Merchandise Value*), dan sengketa aktif.
-- **Manajemen Pengguna:** Pencarian akun, aktivasi/deaktivasi, dan verifikasi identitas akun (*Verified Badge*).
-- **Moderasi Barang:** Pengaturan status barang (*active*, *inactive*, *maintenance*).
-- **Pengawasan Booking:** Pemantauan seluruh transaksi di platform.
-- **Penyelesaian Sengketa (*Dispute Center*):** Evaluasi laporan kendala pengguna dengan input putusan resmi admin.
-- **Audit Logs:** Pencatatan otomatis setiap tindakan administratif sistem.
+### 4. Dashboard Renter (`/dashboard/renter`)
 
-### 8. 🌿 Halaman Dampak Sosial & Ekonomi (`/impact`)
-- Metrik nyata dari database: Total barang tersedia, transaksi berhasil, total pengguna aktif, estimasi pendapatan pemilik, dan estimasi penghematan penyewa.
-- **Kalkulator Interaktif Penghematan:** Pengguna dapat memilih jenis barang, menentukan durasi sewa, dan melihat perbandingan biaya beli baru vs sewa di SHARENA.
-- Spotlight produk bertarif sosial.
+- Ringkasan aktivitas penyewaan.
+- Daftar transaksi.
+- Filter status transaksi.
+- Daftar barang favorit (*Wishlist*).
+- Pembayaran simulasi.
+- Pengajuan pengembalian barang.
 
-### 9. 🔔 Notifikasi Internal Database (`/notifications`)
-- Notifikasi otomatis saat booking diajukan, disetujui, dibayar, diserahkan, dikembalikan, ulasan diterima, maupun pengaduan sengketa diperbarui.
-- Badge jumlah notifikasi belum dibaca (*unread count*) pada navbar.
-- Fitur *Tandai Semua Sudah Dibaca*.
+### 5. Dashboard Owner (`/dashboard/owner`)
+
+- Ringkasan pendapatan.
+- Statistik barang aktif.
+- Booking masuk.
+- Persetujuan atau penolakan booking.
+- Tambah dan edit barang.
+- Aktivasi dan penonaktifan barang.
+- Konfirmasi serah terima barang.
+- Konfirmasi pengembalian.
+- Riwayat pendapatan.
+
+### 6. Detail Booking (`/booking/:id`)
+
+- Status dan tahapan transaksi.
+- Informasi penyewa dan pemilik.
+- Rincian biaya sewa.
+- Informasi deposit.
+- Dokumentasi kondisi barang sebelum dan sesudah sewa.
+- Pengajuan sengketa.
+- Rating dan ulasan setelah transaksi selesai.
+
+### 7. Dashboard Admin (`/admin`)
+
+- Statistik pengguna dan transaksi.
+- Informasi GMV.
+- Manajemen pengguna.
+- Verifikasi akun.
+- Moderasi barang.
+- Pengawasan booking.
+- Pengelolaan sengketa.
+- Audit Logs.
+
+### 8. Impact (`/impact`)
+
+- Statistik barang tersedia.
+- Statistik transaksi berhasil.
+- Jumlah pengguna.
+- Estimasi pendapatan pemilik.
+- Estimasi penghematan penyewa.
+- Kalkulator penghematan interaktif.
+- Informasi produk bertarif sosial.
+
+### 9. Notifications (`/notifications`)
+
+- Notifikasi aktivitas booking.
+- Notifikasi pembayaran.
+- Notifikasi serah terima.
+- Notifikasi pengembalian.
+- Notifikasi ulasan.
+- Notifikasi sengketa.
+- Jumlah notifikasi belum dibaca.
+- Fitur tandai semua sudah dibaca.
 
 ---
 
 ## 🛠️ Teknologi yang Digunakan
 
-| Komponen | Teknologi | Deskripsi |
-|---|---|---|
-| **Frontend Framework** | Vue.js 3 | Composition API (`<script setup>`) responsif |
-| **Build Tool** | Vite 6 | Bundling super cepat dengan Hot Module Replacement |
-| **Routing** | Vue Router 4 | Client-side routing dengan navigation guards & RBAC |
-| **State Management** | Pinia 2 | Manajemen sesi otentikasi, toast, dan favorit |
-| **Backend Framework** | Node.js + Express.js | Arsitektur REST API modular |
-| **Database** | PostgreSQL 18 | Relational database dengan ACID transactions |
-| **Database Driver** | `pg` (node-postgres) | Connection pooling berkinerja tinggi |
-| **Autentikasi** | JSON Web Token (JWT) | Sesi aman berbasis token terenkripsi |
-| **Enkripsi Password** | `bcryptjs` | Salting dan hashing password 10 rounds |
-| **Styling** | Modern CSS | Standar desain startup, tema Emerald Green (#15966B) |
+| Komponen | Teknologi |
+|---|---|
+| Frontend Framework | Vue.js 3 |
+| Build Tool | Vite 6 |
+| Routing | Vue Router 4 |
+| State Management | Pinia 2 |
+| Backend Runtime | Node.js |
+| Backend Framework | Express.js |
+| Database | PostgreSQL |
+| Database Driver | pg (node-postgres) |
+| Authentication | JSON Web Token (JWT) |
+| Password Hashing | bcryptjs |
+| Styling | Modern CSS |
+| Version Control | Git & GitHub |
+
+### Penjelasan Teknologi
+
+- **Vue.js 3:** Membangun antarmuka pengguna berbasis komponen.
+- **Vite:** Menjalankan server pengembangan dan membangun aplikasi frontend.
+- **Vue Router:** Mengatur navigasi antarhalaman.
+- **Pinia:** Mengelola state aplikasi seperti autentikasi dan favorit.
+- **Node.js:** Menjalankan lingkungan backend JavaScript.
+- **Express.js:** Menyediakan REST API.
+- **PostgreSQL:** Menyimpan data pengguna, produk, booking, pembayaran, dan informasi lainnya.
+- **JWT:** Mengelola autentikasi pengguna.
+- **bcryptjs:** Melakukan hashing password.
+- **Git dan GitHub:** Mengelola versi kode dan kolaborasi pengembangan.
+
+---
+
+## 🏗️ Arsitektur Sistem
+
+SHARENA menggunakan arsitektur Full-Stack Web Application yang terdiri dari tiga komponen utama:
+
+### 1. Frontend
+
+Frontend dibangun menggunakan Vue.js 3 dan Vite. Komponen ini bertanggung jawab menampilkan halaman dan menerima interaksi pengguna.
+
+### 2. Backend
+
+Backend menggunakan Node.js dan Express.js untuk memproses permintaan dari frontend, menjalankan logika bisnis, autentikasi, otorisasi, dan komunikasi database.
+
+### 3. Database
+
+PostgreSQL digunakan untuk menyimpan dan mengelola seluruh data aplikasi secara terstruktur.
+
+### Alur Komunikasi
+
+```text
+USER
+  |
+  v
+FRONTEND (Vue.js 3)
+  |
+  | HTTP Request / REST API
+  v
+BACKEND (Node.js + Express)
+  |
+  | SQL Query
+  v
+DATABASE (PostgreSQL)
+  |
+  | Query Result
+  v
+BACKEND
+  |
+  | JSON Response
+  v
+FRONTEND
+  |
+  v
+USER
+```
 
 ---
 
@@ -143,312 +331,457 @@ Website SHARENA dikembangkan oleh lima mahasiswa Program Studi Bisnis Digital:
 
 ```text
 sharena/
-├── frontend/                     # Frontend Aplikasi Vue.js 3 + Vite
+├── frontend/
 │   ├── src/
-│   │   ├── assets/              # Desain sistem & style global (main.css)
-│   │   ├── components/          # TheNavbar, TheFooter, ProductCard, ToastContainer
-│   │   ├── pages/               # Landing, Explore, ProductDetail, Login, Register,
-│   │   │                        # RenterDashboard, OwnerDashboard, OwnerAddEditProduct,
-│   │   │                        # BookingDetail, AdminDashboard, Impact, Notifications, About
-│   │   ├── router/              # Konfigurasi Vue Router & route guards
-│   │   ├── services/            # Client API (api.js)
-│   │   ├── stores/              # Pinia Stores (auth, toast, favorites)
-│   │   ├── App.vue              # Root Vue Component
-│   │   └── main.js              # Entry Point Frontend
-│   ├── dist/                    # Production bundle hasil build
+│   │   ├── assets/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── router/
+│   │   ├── services/
+│   │   ├── stores/
+│   │   ├── App.vue
+│   │   └── main.js
+│   ├── dist/
 │   ├── index.html
 │   ├── package.json
-│   └── vite.config.js           # Konfigurasi Vite & proxy ke port 5000
+│   └── vite.config.js
 │
-├── backend/                      # Backend REST API Node.js + Express
+├── backend/
 │   ├── src/
-│   │   ├── config/              # db.js (PostgreSQL Pool Connection)
-│   │   ├── controllers/         # Auth, User, Product, Category, Booking,
-│   │   │                        # Payment, Review, Favorite, Notification,
-│   │   │                        # Owner, Admin, Impact Controllers
-│   │   ├── middleware/          # auth.js (JWT & RBAC), errorHandler.js
-│   │   ├── routes/              # Modular Express Routes
-│   │   ├── services/            # notificationService.js
-│   │   └── app.js               # Express application setup & static serving
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── app.js
 │   ├── database/
-│   │   ├── migrations/          # 001_initial_schema.sql & run.js
-│   │   └── seeds/               # run.js (Data awal realistis & demo akun)
-│   ├── tests/                   # integration.test.js (Automated Test Suite)
+│   │   ├── migrations/
+│   │   └── seeds/
+│   ├── tests/
 │   ├── package.json
-│   └── server.js                # Server entry point (port 5000)
+│   └── server.js
 │
-├── .env.example                 # Contoh variabel konfigurasi environment
-├── .env                         # Konfigurasi aktif lokal
+├── .env.example
 ├── .gitignore
-├── package.json                 # Root script runner
-└── README.md                    # Dokumentasi lengkap proyek
+├── package.json
+└── README.md
 ```
+
+**Catatan:** Struktur di atas merupakan gambaran dokumentasi. Sesuaikan dengan struktur file yang benar-benar tersedia di repositori.
 
 ---
 
 ## 💻 Persyaratan Sistem
-Untuk menjalankan website ini pada komputer Windows 10/11, pastikan telah terpasang:
-1. **Node.js** versi 18 ke atas (Direkomendasikan Node.js v20 atau v24).
-2. **PostgreSQL** versi 14 ke atas (Terpasang PostgreSQL 18 pada port default atau port 5433).
-3. Web browser modern (Google Chrome, Microsoft Edge, Mozilla Firefox).
+
+Untuk menjalankan SHARENA, siapkan:
+
+1. Windows 10/11 atau sistem operasi yang mendukung Node.js.
+2. Node.js versi 18 atau lebih baru.
+3. PostgreSQL versi 14 atau lebih baru.
+4. npm.
+5. Browser modern seperti Google Chrome, Mozilla Firefox, atau Microsoft Edge.
+6. Git untuk pengelolaan repositori.
 
 ---
 
-## 🔑 Akun Demo untuk Pengujian
-Sistem basis data telah di-seed dengan 3 jenis akun demo siap pakai:
+## 🚀 Instalasi dan Konfigurasi
 
-| Peran (Role) | Email | Password | Kegunaan |
-|---|---|---|---|
-| 🛡️ **ADMIN** | `admin@sharena.test` | `Admin123!` | Akses dashboard admin (`/admin`), kelola pengguna, verifikasi, moderasi barang, audit log, putusan sengketa |
-| 💼 **OWNER** | `owner@sharena.test` | `Owner123!` | Akses dashboard pemilik (`/dashboard/owner`), setujui booking, kelola barang, serah terima unit, pantau pendapatan |
-| 🎓 **RENTER** | `renter@sharena.test` | `Renter123!` | Akses dashboard penyewa (`/dashboard/renter`), sewa barang, bayar simulasi, ajukan pengembalian, ulasan bintang |
+### 1. Clone Repository
 
-> 💡 *Pada halaman login (`/login`), terdapat tombol klik satu kali (**⚡ Akses Cepat Akun Demo**) untuk memudahkan penguji mengisi email dan password tanpa perlu mengetik manual.*
-
----
-
-## 🚀 Panduan Instalasi & Menjalankan Website (Windows)
-
-### 1. Masuk ke Direktori Proyek
-Buka PowerShell atau Command Prompt pada folder proyek:
-```powershell
-cd c:\Users\fajar\Downloads\sharena
+```bash
+git clone https://github.com/fatoples/SHARENA.git
+cd SHARENA
 ```
 
-### 2. Konfigurasi Database PostgreSQL & `.env`
-Pastikan file `.env` di direktori root dan direktori `backend/` telah sesuai:
+### 2. Instalasi Dependencies
+
+```bash
+npm install
+```
+
+Jika frontend dan backend memiliki dependencies masing-masing, jalankan:
+
+```bash
+cd frontend
+npm install
+
+cd ../backend
+npm install
+```
+
+### 3. Konfigurasi Environment
+
+Buat file `.env` berdasarkan `.env.example`.
+
+Contoh konfigurasi:
+
 ```env
 PORT=5000
-DATABASE_URL=postgresql://postgres@127.0.0.1:5433/sharena
-JWT_SECRET=sharena_super_secret_jwt_key_2026_dev_academic
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE
+JWT_SECRET=YOUR_SECRET_KEY
 NODE_ENV=development
 ```
-*(Catatan: Sesuaikan port dan username PostgreSQL jika komputer Anda menggunakan konfigurasi berbeda).*
 
-### 3. Jalankan Database Migration & Seed Data
-Untuk membuat 13 tabel PostgreSQL dan mengisi data awal realistis (21 barang, 11 pengguna, 7 kategori, transaksi berbagai status, ulasan, notifikasi):
-```powershell
-# Dari direktori root:
-npm run db:reset
-```
-*Atau secara individual:*
-```powershell
-cd backend
+Sesuaikan konfigurasi database dengan PostgreSQL lokal yang digunakan.
+
+**Penting:** Jangan mengunggah file `.env` atau credential asli ke GitHub.
+
+### 4. Database
+
+Pastikan database PostgreSQL sudah tersedia dan konfigurasi koneksi telah sesuai.
+
+Jika ingin membuat database baru untuk pengembangan lokal, gunakan perintah migration dan seed yang tersedia pada proyek.
+
+```bash
 npm run db:migrate
 npm run db:seed
 ```
 
-### 4. Menjalankan Website
-
-#### Opsi A — Mode Full-Stack Terpadu (Production / Demo)
-Menjalankan server backend Express pada port `5000` yang sekaligus menyajikan frontend hasil build:
-```powershell
-# Jalankan backend
-cd backend
-node server.js
-```
-Buka browser pada alamat:
-👉 **`http://localhost:5000`**
-
-#### Opsi B — Mode Pengembang (*Vite Dev Server*)
-Jika ingin mengedit kode frontend secara langsung dengan HMR (*Hot Module Replacement*):
-```powershell
-# Terminal 1: Backend API
-cd backend
-node server.js
-
-# Terminal 2: Frontend Vite
-cd frontend
-npm run dev
-```
-Buka browser pada alamat:
-👉 **`http://localhost:5173`** *(Vite otomatis me-redirect panggilan `/api` ke backend port 5000).*
+Jangan menjalankan reset database pada database produksi atau database yang berisi data penting.
 
 ---
 
-## 🔄 Sistem Transaksi & Status Booking
+## ▶️ Menjalankan Aplikasi
 
-Alur transaksi sewa SHARENA dirancang dengan mesin status (*State Machine*) yang disiplin:
+### Mode Full-Stack
 
-```
-[ PENDING ] (Penyewa mengajukan sewa)
-    │
-    ├── (Pemilik Menolak) ──────────> [ REJECTED ]
-    │
-    ▼ (Pemilik Menyetujui)
-[ APPROVED / AWAITING_PAYMENT ]
-    │
-    ▼ (Penyewa menyelesaikan pembayaran simulasi)
-[ PAID ]
-    │
-    ▼ (Pemilik menyerahkan barang + foto kondisi sebelum sewa)
-[ ONGOING ] (Masa sewa berjalan)
-    │
-    ▼ (Penyewa mengembalikan barang + foto kondisi sesudah sewa)
-[ RETURN_REQUESTED ]
-    │
-    ▼ (Pemilik konfirmasi barang baik + deposit refund simulasi)
-[ COMPLETED ] (Selesai ──> Penyewa dapat memberikan rating bintang & ulasan)
+Jalankan backend:
+
+```bash
+cd backend
+node server.js
 ```
 
-*Jika terjadi kendala pada tahap `ongoing` atau `return_requested`, pengguna dapat mengalihkan status ke `DISPUTED` untuk ditangani oleh Administrator SHARENA.*
+Jika konfigurasi server mendukung penyajian frontend hasil build, aplikasi dapat diakses melalui:
+
+```text
+http://localhost:5000
+```
+
+### Mode Development
+
+Terminal pertama untuk backend:
+
+```bash
+cd backend
+node server.js
+```
+
+Terminal kedua untuk frontend:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Frontend biasanya dapat diakses melalui:
+
+```text
+http://localhost:5173
+```
+
+Pastikan konfigurasi proxy Vite mengarah ke backend pada port 5000.
+
+---
+
+## 🔄 Alur Transaksi dan Status Booking
+
+SHARENA menggunakan alur status transaksi untuk mengatur proses penyewaan.
+
+```text
+PENDING
+   |
+   | Pemilik menyetujui
+   v
+APPROVED / AWAITING_PAYMENT
+   |
+   | Penyewa melakukan pembayaran simulasi
+   v
+PAID
+   |
+   | Pemilik melakukan serah terima
+   v
+ONGOING
+   |
+   | Penyewa mengajukan pengembalian
+   v
+RETURN_REQUESTED
+   |
+   | Pemilik mengonfirmasi pengembalian
+   v
+COMPLETED
+```
+
+### Status Tambahan
+
+- **REJECTED:** Permohonan penyewaan ditolak pemilik.
+- **DISPUTED:** Transaksi memiliki sengketa yang membutuhkan penanganan administrator.
+
+### Penjelasan Alur
+
+1. Penyewa memilih barang dan tanggal sewa.
+2. Sistem memeriksa ketersediaan jadwal.
+3. Penyewa mengajukan booking.
+4. Pemilik menerima atau menolak booking.
+5. Jika disetujui, penyewa melakukan pembayaran simulasi.
+6. Pemilik menyerahkan barang dan mencatat kondisi awal.
+7. Status berubah menjadi ongoing.
+8. Penyewa mengajukan pengembalian.
+9. Pemilik memeriksa kondisi barang.
+10. Pemilik mengonfirmasi pengembalian dan proses pengembalian deposit simulasi.
+11. Transaksi selesai dan penyewa dapat memberikan ulasan.
 
 ---
 
 ## 📡 Dokumentasi REST API
 
+Endpoint berikut merupakan daftar endpoint yang didokumentasikan pada proyek SHARENA.
+
 ### Health Check
-- `GET /api/health` — Status kesehatan server dan koneksi PostgreSQL.
 
-### Autentikasi (`/api/auth`)
-- `POST /api/auth/register` — Pendaftaran akun baru (Penyewa / Pemilik).
-- `POST /api/auth/login` — Login dengan email & password, mengembalikan token JWT.
-- `POST /api/auth/logout` — Mengakhiri sesi pengguna.
-- `GET /api/auth/me` — Mengambil data akun yang sedang login (Protected).
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/health` | Memeriksa kesehatan server dan koneksi database |
 
-### Produk (`/api/products`)
-- `GET /api/products` — Mengambil katalog barang (Mendukung parameter `search`, `category`, `min_price`, `max_price`, `location`, `social_price`, `min_rating`, `sort`, `page`, `limit`).
-- `GET /api/products/:id` — Detail barang, galeri foto, ulasan, dan tanggal booking aktif.
-- `POST /api/products` — Menambahkan barang sewaan baru (Khusus Pemilik & Admin).
-- `PUT /api/products/:id` — Memperbarui data barang (Pemilik atau Admin).
-- `DELETE /api/products/:id` — Menghapus / menonaktifkan barang.
+### Authentication
 
-### Booking & Transaksi (`/api/bookings`)
-- `GET /api/bookings` — Daftar booking pengguna sesuai peran.
-- `GET /api/bookings/:id` — Detail booking, dokumen perjanjian digital, pembayaran, dan laporan fisik.
-- `POST /api/bookings` — Mengajukan permohonan sewa baru (Memvalidasi benturan tanggal).
-- `PATCH /api/bookings/:id/status` — Memperbarui status booking sesuai aturan alur transaksi.
-- `POST /api/bookings/:id/condition-report` — Mengunggah bukti foto kondisi fisik sebelum/sesudah sewa.
-- `POST /api/bookings/:id/dispute` — Mengajukan pengaduan sengketa.
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| POST | `/api/auth/register` | Registrasi akun |
+| POST | `/api/auth/login` | Login |
+| POST | `/api/auth/logout` | Logout |
+| GET | `/api/auth/me` | Mengambil data pengguna aktif |
 
-### Pembayaran Simulasi (`/api/payments`)
-- `POST /api/payments/simulate` — Melakukan simulasi pembayaran booking (*BCA, Mandiri, QRIS, GoPay*).
-- `GET /api/payments/history` — Riwayat transaksi pembayaran pengguna.
+### Products
 
-### Ulasan (`/api/reviews`)
-- `POST /api/reviews` — Memberikan rating bintang (1-5) dan ulasan untuk transaksi berstatus `completed`.
-- `GET /api/products/:id/reviews` — Mengambil daftar ulasan untuk suatu barang.
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/products` | Mengambil katalog produk |
+| GET | `/api/products/:id` | Detail produk |
+| POST | `/api/products` | Menambahkan produk |
+| PUT | `/api/products/:id` | Memperbarui produk |
+| DELETE | `/api/products/:id` | Menghapus atau menonaktifkan produk |
 
-### Favorit (`/api/favorites`)
-- `GET /api/favorites` — Mengambil daftar barang yang disukai pengguna.
-- `POST /api/favorites` — Menambahkan barang ke daftar favorit.
-- `DELETE /api/favorites/:id` — Menghapus barang dari favorit.
+### Bookings
 
-### Notifikasi (`/api/notifications`)
-- `GET /api/notifications` — Mengambil daftar notifikasi dan jumlah yang belum dibaca.
-- `PATCH /api/notifications/:id/read` — Menandai notifikasi telah dibaca.
-- `PATCH /api/notifications/read-all` — Menandai seluruh notifikasi telah dibaca.
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/bookings` | Daftar booking |
+| GET | `/api/bookings/:id` | Detail booking |
+| POST | `/api/bookings` | Membuat booking |
+| PATCH | `/api/bookings/:id/status` | Memperbarui status booking |
+| POST | `/api/bookings/:id/condition-report` | Dokumentasi kondisi barang |
+| POST | `/api/bookings/:id/dispute` | Mengajukan sengketa |
 
-### Panel Pemilik (`/api/owner`)
-- `GET /api/owner/dashboard` — Ringkasan metrik pemilik (pendapatan, jumlah barang, booking masuk).
-- `GET /api/owner/products` — Inventaris barang milik pemilik.
-- `GET /api/owner/bookings` — Booking sewa yang masuk untuk barang pemilik.
-- `GET /api/owner/revenue` — Rincian mutasi nominal sewa masuk.
+### Payments
 
-### Panel Admin (`/api/admin`)
-- `GET /api/admin/dashboard` — Statistik keseluruhan platform.
-- `GET /api/admin/users` — Daftar seluruh akun pengguna platform.
-- `PATCH /api/admin/users/:id/status` — Memperbarui peran dan status verifikasi akun.
-- `GET /api/admin/products` — Moderasi seluruh inventaris barang.
-- `PATCH /api/admin/products/:id/status` — Memperbarui status barang (*active/inactive*).
-- `GET /api/admin/bookings` — Daftar seluruh transaksi booking platform.
-- `GET /api/admin/disputes` — Daftar sengketa aktif.
-- `PATCH /api/admin/disputes/:id` — Memberikan keputusan resmi penyelesaian sengketa.
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| POST | `/api/payments/simulate` | Simulasi pembayaran |
+| GET | `/api/payments/history` | Riwayat pembayaran |
 
-### Dampak Sosial & Ekonomi (`/api/impact`)
-- `GET /api/impact` — Mengambil metrik estimasi penghematan penyewa, pendapatan pemilik, sirkularitas barang, dan katalog barang tarif sosial.
+### Reviews
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| POST | `/api/reviews` | Membuat ulasan |
+| GET | `/api/products/:id/reviews` | Mengambil ulasan produk |
+
+### Favorites
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/favorites` | Daftar favorit |
+| POST | `/api/favorites` | Menambahkan favorit |
+| DELETE | `/api/favorites/:id` | Menghapus favorit |
+
+### Notifications
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/notifications` | Mengambil notifikasi |
+| PATCH | `/api/notifications/:id/read` | Menandai notifikasi dibaca |
+| PATCH | `/api/notifications/read-all` | Menandai seluruh notifikasi dibaca |
+
+### Owner
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/owner/dashboard` | Statistik pemilik |
+| GET | `/api/owner/products` | Inventaris pemilik |
+| GET | `/api/owner/bookings` | Booking masuk |
+| GET | `/api/owner/revenue` | Riwayat pendapatan |
+
+### Admin
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/admin/dashboard` | Statistik platform |
+| GET | `/api/admin/users` | Daftar pengguna |
+| PATCH | `/api/admin/users/:id/status` | Memperbarui status pengguna |
+| GET | `/api/admin/products` | Daftar produk |
+| PATCH | `/api/admin/products/:id/status` | Memperbarui status produk |
+| GET | `/api/admin/bookings` | Daftar transaksi |
+| GET | `/api/admin/disputes` | Daftar sengketa |
+| PATCH | `/api/admin/disputes/:id` | Memperbarui keputusan sengketa |
+
+### Impact
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/impact` | Mengambil statistik dampak ekonomi dan sosial |
 
 ---
 
-## 🧪 Pengujian Sistem (Testing)
+## 🔐 Keamanan Sistem
 
-Proyek ini dilengkapi suite pengujian otomatis menyeluruh (*Automated Test Suite*):
+SHARENA menerapkan beberapa mekanisme keamanan:
 
-```powershell
+1. **JWT Authentication:** Memastikan pengguna memiliki sesi autentikasi.
+2. **Role-Based Access Control:** Membatasi akses berdasarkan peran pengguna.
+3. **Password Hashing:** Password disimpan dalam bentuk hash menggunakan bcryptjs.
+4. **Protected Routes:** Halaman tertentu hanya dapat diakses pengguna yang memiliki hak.
+5. **Backend Authorization:** Pemeriksaan hak akses dilakukan pada sisi backend.
+6. **Environment Variables:** Informasi sensitif disimpan dalam konfigurasi environment.
+7. **Validasi Data:** Input pengguna diperiksa sebelum diproses oleh sistem.
+
+---
+
+## 🧪 Pengujian Sistem
+
+SHARENA memiliki automated integration test suite untuk memeriksa fungsi backend.
+
+Jalankan pengujian menggunakan:
+
+```bash
 cd backend
 node tests/integration.test.js
 ```
 
-### Hasil Pengujian:
+### Area Pengujian
+
+1. System Health.
+2. Categories API.
+3. Product Catalog dan Filter.
+4. Product Detail.
+5. Impact Metrics.
+6. Authentication dan JWT.
+7. Role-Based Access Control.
+8. Booking Creation.
+9. Collision Prevention.
+10. Full Transaction Lifecycle.
+11. Review Creation.
+12. Notifications.
+
+### Hasil Pengujian
+
+Berdasarkan hasil pengujian yang tercatat pada dokumentasi proyek, diperoleh:
+
+| Hasil | Jumlah |
+|---|---:|
+| Passed | 33 |
+| Failed | 0 |
+
+**Catatan:** Angka tersebut merupakan hasil pengujian yang tercatat dalam dokumentasi. Jalankan kembali test suite untuk memastikan kondisi kode terbaru.
+
+---
+
+## 🌐 Deployment
+
+Proses deployment SHARENA dapat menggunakan layanan berikut sesuai konfigurasi proyek:
+
+| Komponen | Layanan |
+|---|---|
+| Repository | GitHub |
+| Backend Hosting | Render |
+| Database Hosting | Neon PostgreSQL |
+| Image Hosting | Cloudinary |
+
+Alamat aplikasi:
+
+https://sharena.onrender.com
+
+Pastikan seluruh environment variables sudah dikonfigurasi pada layanan hosting sebelum aplikasi dijalankan.
+
+---
+
+## 🤝 Kontribusi Pengembangan
+
+SHARENA dikembangkan secara kolaboratif menggunakan Git dan GitHub.
+
+Alur kolaborasi:
+
+1. Setiap anggota mengerjakan tugas sesuai pembagian tanggung jawab.
+2. Perubahan kode dilakukan pada branch masing-masing.
+3. Setiap perubahan diperiksa sebelum commit.
+4. Commit dibuat sesuai pekerjaan yang benar-benar dilakukan.
+5. Perubahan diajukan melalui Pull Request.
+6. Anggota lain melakukan review.
+7. Perubahan yang disetujui digabungkan ke branch utama.
+
+### Rekomendasi Branch
+
 ```text
-🧪 Starting Comprehensive SHARENA Backend Test Suite...
-
-1. Testing System Health...
-  ✅ PASS: GET /api/health returns 200 OK
-  ✅ PASS: PostgreSQL Database is connected
-  ✅ PASS: Connected database is "sharena"
-
-2. Testing Categories API...
-  ✅ PASS: GET /api/categories returns 200
-  ✅ PASS: Has at least 7 categories
-
-3. Testing Products Catalog & Filters...
-  ✅ PASS: GET /api/products returns 200
-  ✅ PASS: Products list is non-empty
-  ✅ PASS: Has at least 20 seeded products in database
-  ✅ PASS: Search by keyword "Sony" works
-  ✅ PASS: Filter by social_price=true works
-
-4. Testing Product Detail...
-  ✅ PASS: GET /api/products/20 returns 200
-  ✅ PASS: Product name matches
-  ✅ PASS: Returns booked_dates array for calendar collision check
-
-5. Testing Public Impact Metrics...
-  ✅ PASS: GET /api/impact returns 200
-  ✅ PASS: Impact reports total_products >= 20
-  ✅ PASS: Impact reports positive renter savings
-
-6. Testing Authentication & JWT...
-  ✅ PASS: Renter login successful with token
-  ✅ PASS: Owner login successful with token
-  ✅ PASS: Admin login successful with token
-  ✅ PASS: GET /api/auth/me returns valid user
-
-7. Testing Security & Role-Based Access Control...
-  ✅ PASS: Renter is blocked from /api/admin/dashboard (403 Forbidden)
-  ✅ PASS: Renter is blocked from /api/owner/dashboard (403 Forbidden)
-  ✅ PASS: Admin can access /api/admin/dashboard
-
-8. Testing Booking Creation & Collision Prevention...
-  ✅ PASS: Found product owned by owner@sharena.test
-  ✅ PASS: Renter successfully created new booking
-  ✅ PASS: Owner approved the booking (status: approved)
-  ✅ PASS: Collision detected: Conflicting date booking correctly rejected (409 Conflict)
-
-9. Testing Full Lifecycle State Machine...
-  ✅ PASS: Simulated payment succeeded -> status becomes paid
-  ✅ PASS: Owner handover confirmed -> status becomes ongoing
-  ✅ PASS: Renter return requested -> status becomes return_requested
-  ✅ PASS: Owner confirmed return -> status becomes completed & deposit refunded
-
-10. Testing Review Creation after Completion...
-  ✅ PASS: Renter submitted review for completed booking
-
-11. Testing Notifications...
-  ✅ PASS: Notifications created and retrieved
-
-========================================
-🎉 TEST SUMMARY: 33 PASSED, 0 FAILED
-========================================
+main
+├── feature/bintang-documentation
+├── feature/ilda-frontend
+├── feature/fajar-backend
+├── feature/jullyanda-database
+└── feature/yusma-qa
 ```
 
+Nama branch tersebut merupakan rekomendasi penamaan. Branch dibuat sesuai kebutuhan pekerjaan aktual.
+
+### Standar Commit
+
+Contoh format pesan commit:
+
+```text
+feat: add product filtering
+fix: resolve booking validation
+docs: update project documentation
+test: improve booking integration tests
+refactor: organize API controllers
+```
+
+Setiap commit harus mencerminkan perubahan yang benar-benar dilakukan oleh pembuatnya.
+
 ---
 
-## 🔧 Troubleshooting
+## ⚠️ Keterbatasan Sistem
 
-1. **Port PostgreSQL Konflik di Windows:**
-   - Secara default SHARENA disetel terhubung ke port `5433` (atau `5432`). Jika PostgreSQL Anda berjalan pada port lain, cukup sesuaikan nilai `DATABASE_URL` di file `.env`.
-2. **Error `File npm.ps1 cannot be loaded`:**
-   - Di Windows PowerShell, gunakan `npm.cmd` sebagai pengganti `npm` langsung jika eksekusi skrip PowerShell dibatasi oleh sistem.
-3. **Penyewa tidak bisa menyewa barang miliknya sendiri:**
-   - Sistem SHARENA secara otomatis memblokir pemilik yang mencoba memesan barang yang ia miliki sendiri (*Self-Renting Prevention*). Gunakan akun `renter@sharena.test` untuk menyewa barang milik `owner@sharena.test`.
-4. **Jadwal Benturan (*Date Collision*):**
-   - Jika tombol booking dinonaktifkan atau muncul peringatan "Jadwal Tidak Tersedia", periksa kalender detail produk dan pilih rentang tanggal yang belum memiliki booking aktif.
+Beberapa hal yang perlu diperhatikan dalam penggunaan SHARENA:
+
+1. Pembayaran masih berupa simulasi dan belum terhubung ke payment gateway sungguhan.
+2. Pengembalian deposit masih berupa simulasi sistem.
+3. Pengujian otomatis perlu dijalankan kembali setiap ada perubahan penting.
+4. Penggunaan di lingkungan produksi membutuhkan pengamanan dan pemantauan tambahan.
+5. Keberhasilan pengujian lokal tidak otomatis menjamin seluruh kondisi deployment berjalan tanpa masalah.
 
 ---
+
+## 🚀 Pengembangan Selanjutnya
+
+Beberapa pengembangan yang dapat dipertimbangkan:
+
+1. Integrasi payment gateway.
+2. Peningkatan sistem verifikasi identitas pengguna.
+3. Peningkatan keamanan transaksi.
+4. Pengembangan sistem chat antara pemilik dan penyewa.
+5. Peningkatan sistem rating dan reputasi pengguna.
+6. Pengembangan fitur analitik bisnis.
+7. Optimalisasi performa aplikasi.
+8. Pengembangan sistem notifikasi real-time.
+
+---
+
+## 📄 Lisensi dan Penutup
+
+SHARENA merupakan proyek pengembangan aplikasi web dalam rangka pembelajaran dan penerapan ilmu pada bidang Bisnis Digital.
+
+Platform ini mengimplementasikan konsep Sharing Economy melalui pemanfaatan teknologi digital untuk mempertemukan pemilik aset dengan pihak yang membutuhkan barang secara sementara.
 
 **SHARENA — Share More, Own Less.**
-*Dikembangkan dengan penuh dedikasi sebagai platform Peer-to-Peer Rental Marketplace modern berbasis Sharing Economy.*
-"# SHARENA" 
-"# SHARENA" 
+
+Dikembangkan oleh Tim SHARENA  
+Program Studi Bisnis Digital
